@@ -26,14 +26,23 @@ body { background: var(--paper); color: var(--text-on-paper); color-scheme: ligh
 .wrap {
   min-height: 100svh;
   display: grid;
-  grid-template-columns: minmax(17rem, 22rem) 1fr;
+  /* minmax(0, …) on both tracks — the sheet is an aspect-ratio box with a
+     definite height, so its min-content width would otherwise widen the track
+     past the viewport and push the rail's text off-screen. */
+  grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr);
   gap: clamp(1.5rem, 4vw, 4rem);
   align-items: center;
   padding: clamp(3.5rem, 8vh, 5rem) var(--gutter) clamp(2rem, 5vh, 3rem);
   max-width: 76rem;
   margin-inline: auto;
 }
-@media (max-width: 60rem) { .wrap { grid-template-columns: 1fr; align-content: start; } }
+.wrap > * { min-width: 0; }
+
+@media (max-width: 60rem) {
+  .wrap { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  /* narrow screens: width leads and the ratio derives the height instead */
+  .sheet__inner { height: auto; width: 100%; }
+}
 
 /* -------------------------------------------------------------- the rail */
 

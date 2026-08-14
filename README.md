@@ -7,6 +7,12 @@ across its three phases: **守 Separate** (weeks 1–4), **破 Return** (weeks 5
 Same content, same design system, three genuinely different mechanics — built so one can be
 picked and the other two thrown away.
 
+**Live:** https://neuronestaudio.github.io/return-to-self-game/
+
+> **Draft.** The pages are public so they can be played and sent around, but the authored copy
+> has not been approved. Every page carries `noindex, nofollow`, a site-wide `robots.txt`
+> disallow, and a visible draft marker. See *Content provenance* below.
+
 | | Variation | Mechanic | Feels like | Best for |
 |---|---|---|---|---|
 | 01 | [The Mask](01-the-mask.html) | Three rounds, a different mechanic per phase: tag reactions against a clock → hold a rising charge and name what's under it → 45 seconds of asks against finite capacity and a guilt meter | An arcade round with something at stake | Social, a talk, anything that has to grab |
