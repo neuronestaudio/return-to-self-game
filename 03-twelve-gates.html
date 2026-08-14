@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twelve Gates — Return to Self</title>
+<link rel="stylesheet" href="assets/base.css">
+<style>
+/* ==========================================================================
+   VARIATION 03 — TWELVE GATES
+   Twelve weeks as twelve gates in a single descent. One honest question each.
+   Nothing is scored against you — the answers build three axes (Seeing,
+   Staying, Doing) and name the shell you were handed. The finish is a real
+   diagnostic card that tells a man where his twelve weeks would start.
+   This is the variation that belongs on the site as a lead instrument.
+   ========================================================================== */
+
+.bed { position: fixed; inset: -8%; z-index: -2; opacity: 0; transition: opacity 1.6s var(--ease-out-expo); }
+.bed.is-on { opacity: 1; }
+.bed img { width: 100%; height: 100%; object-fit: cover; filter: blur(30px) saturate(1.15) brightness(0.3); transform: scale(1.22); }
+.bed::after { content: ''; position: absolute; inset: 0; mix-blend-mode: color; opacity: 0.6; background: var(--grade); }
+.veil {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(110% 70% at 50% 45%, transparent 20%, oklch(11% 0.008 55 / 0.88) 100%),
+    linear-gradient(to bottom, oklch(11% 0.008 55 / 0.9), transparent 22%, transparent 76%, oklch(11% 0.008 55 / 0.95));
+}
+
+/* ------------------------------------------------------------ the shaft */
+
+.shaft { position: fixed; inset: 0; overflow: hidden; }
+.track { height: 100%; transition: transform 1s var(--ease-in-out-quart); }
+.gate {
+  height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(4rem, 10vh, 7rem) var(--gutter);
+}
+.gate__box { width: min(46rem, 100%); text-align: center; }
+
+/* the lintel — two rules that part when the gate opens */
+.lintel { position: relative; height: 1px; background: var(--rule-on-ink); margin-bottom: clamp(1.8rem, 5vh, 3rem); }
+.lintel::before, .lintel::after {
+  content: ''; position: absolute; top: 0; width: 50%; height: 1px; background: var(--gold);
+  transform: scaleX(0); transition: transform 1s var(--ease-in-out-quart);
+}
+.lintel::before { left: 0; transform-origin: right; }
+.lintel::after { right: 0; transform-origin: left; }
+.gate.is-live .lintel::before, .gate.is-live .lintel::after { transform: scaleX(1); }
+.gate.is-open .lintel::before { transform: scaleX(1) translateX(-104%); }
+.gate.is-open .lintel::after { transform: scaleX(1) translateX(104%); }
+
+.gate__week { font-size: var(--step--1); font-weight: 600; letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--gold); }
+.gate__kanji { font-family: var(--font-jp); font-size: clamp(3.4rem, 9vw, 5.4rem); line-height: 1; color: oklch(100% 0 0 / 0.09); margin: 0.2rem 0 0.6rem; }
+.gate__q { font-family: var(--font-display); font-weight: 300; font-size: var(--step-3); line-height: 1.16; }
+.gate__q em { font-style: italic; color: var(--gold-light); }
+
+.opts { display: grid; gap: 1px; margin-top: clamp(1.6rem, 4vh, 2.6rem); background: var(--rule-on-ink); border: 1px solid var(--rule-on-ink); text-align: left; }
+.opts button {
+  background: oklch(15% 0.008 55 / 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 1.05rem 1.3rem;
+  display: flex; align-items: baseline; gap: 0.9rem;
+  transition: background var(--dur-fast) linear, color var(--dur-fast) linear, padding-left var(--dur-fast) var(--ease-out-expo);
+}
+.opts button i { font-style: normal; font-size: var(--step--1); letter-spacing: var(--tracking-wide); color: var(--text-on-ink-faint); flex-shrink: 0; transition: color var(--dur-fast) linear; }
+.opts button:hover { background: var(--gold); color: var(--ink-900); padding-left: 1.7rem; }
+.opts button:hover i { color: oklch(11% 0.008 55 / 0.6); }
+.opts button.is-picked { background: var(--gold); color: var(--ink-900); }
+.opts button.is-dim { opacity: 0.28; }
+
+.gate__echo { min-height: 2.4rem; margin-top: 1.2rem; font-family: var(--font-display); font-style: italic; font-size: var(--step-1); color: var(--text-on-ink-muted); opacity: 0; transition: opacity var(--dur) linear; }
+.gate.is-open .gate__echo { opacity: 1; }
+
+/* --------------------------------------------------------- the depth rail */
+
+.rail { position: fixed; right: clamp(1rem, 3vw, 2.4rem); top: 50%; transform: translateY(-50%); z-index: 40; display: grid; gap: 6px; }
+.rail__grp { display: grid; gap: 6px; justify-items: center; padding: 0.5rem 0; }
+.rail__grp span { font-family: var(--font-jp); font-size: 0.95rem; color: var(--text-on-ink-faint); transition: color var(--dur) linear; }
+.rail__grp.is-live span { color: var(--gold); }
+.rail i { display: block; width: 1px; height: 16px; background: var(--rule-on-ink); transition: background var(--dur) linear, height var(--dur) var(--ease-out-expo); }
+.rail i.is-done { background: var(--gold-deep); }
+.rail i.is-live { background: var(--gold); height: 24px; }
+
+.depth { position: fixed; left: clamp(1rem, 3vw, 2.4rem); top: 50%; transform: translateY(-50%) rotate(180deg); writing-mode: vertical-rl; z-index: 40; font-size: var(--step--1); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--text-on-ink-faint); }
+@media (max-width: 46rem) { .depth { display: none; } }
+
+/* ------------------------------------------------------------- the intro */
+
+.intro { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: var(--gutter); background: oklch(11% 0.008 55 / 0.86); backdrop-filter: blur(6px); transition: opacity var(--dur-slow) var(--ease-out-expo); }
+.intro.is-off { opacity: 0; pointer-events: none; }
+.intro__box { width: min(44rem, 100%); text-align: center; }
+.intro h1 { font-size: var(--step-5); line-height: 0.94; }
+.intro h1 em { font-style: italic; color: var(--gold-light); }
+.intro p { color: var(--text-on-ink-muted); max-width: 44ch; margin: 1.2rem auto 0; }
+.intro__kanji { display: flex; justify-content: center; gap: clamp(1.4rem, 5vw, 3rem); margin: 2.2rem 0; }
+.intro__kanji div { text-align: center; }
+.intro__kanji .kanji { font-size: 2.6rem; color: var(--gold); }
+.intro__kanji small { display: block; font-size: var(--step--1); letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--text-on-ink-faint); margin-top: 0.3rem; }
+
+/* ------------------------------------------------------------- the card */
+
+.card-screen { position: fixed; inset: 0; z-index: 60; overflow-y: auto; background: var(--ink-900); opacity: 0; pointer-events: none; transition: opacity var(--dur-slow) var(--ease-out-expo); }
+.card-screen.is-on { opacity: 1; pointer-events: auto; }
+.card-screen__in { width: min(50rem, 100%); margin-inline: auto; padding: clamp(3.5rem, 9vh, 6rem) var(--gutter); }
+
+.shell { text-align: center; }
+.shell .eyebrow { color: var(--gold); }
+.shell__name { font-family: var(--font-display); font-weight: 300; font-size: var(--step-5); line-height: 1; margin-top: 0.4rem; }
+.shell__jp { font-family: var(--font-jp); font-size: var(--step-1); color: var(--gold); letter-spacing: 0.06em; }
+.shell p { color: var(--text-on-ink-muted); max-width: 48ch; margin: 1.2rem auto 0; }
+
+.axes { display: grid; gap: 1.4rem; margin: 3rem 0; }
+.axis__row { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--step--1); letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--text-on-ink-faint); }
+.axis__row b { font-family: var(--font-display); font-size: var(--step-2); color: var(--text-on-ink); letter-spacing: 0; }
+.axis__bar { height: 3px; background: oklch(100% 0 0 / 0.08); margin-top: 0.5rem; }
+.axis__bar i { display: block; height: 100%; background: var(--gold); width: 0; transition: width 1.3s var(--ease-out-expo); }
+.axis__note { font-size: var(--step--1); color: var(--text-on-ink-faint); margin-top: 0.45rem; }
+.axis.is-weak .axis__bar i { background: oklch(64% 0.14 25); }
+
+.start { border: 1px solid var(--gold-ghost); background: oklch(75% 0.12 75 / 0.05); padding: clamp(1.5rem, 4vw, 2.4rem); }
+.start .eyebrow { color: var(--gold); }
+.start h3 { font-family: var(--font-display); font-weight: 300; font-size: var(--step-3); margin: 0.3rem 0 0.6rem; }
+.start h3 .kanji { color: var(--gold); font-size: 0.8em; margin-right: 0.3em; }
+.start p { color: var(--text-on-ink-muted); }
+.start p + p { margin-top: 0.7rem; }
+
+.loop { margin: 2.6rem 0; }
+.loop__row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+.loop__row span { border: 1px solid var(--rule-on-ink); padding: 0.55rem 1rem; font-size: var(--step--1); letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--text-on-ink-muted); }
+.loop__row span:first-child { border-color: var(--gold); color: var(--gold); }
+
+.card-cta { display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center; margin-top: 2.6rem; }
+.card-foot { text-align: center; margin-top: 1.4rem; font-size: var(--step--1); color: var(--text-on-ink-faint); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
+</style>
+</head>
+<body>
+
+<div class="bed" id="bed" style="--grade: var(--cast-shu)"><img id="bedImg" src="assets/img/karate-training-768.webp" alt=""></div>
+<div class="veil"></div>
+<div class="grain"></div>
+<a class="back-link" href="index.html">← All three</a>
+
+<div class="depth" id="depth">Week 01 of 12</div>
+<nav class="rail" id="rail" aria-hidden="true"></nav>
+
+<div class="shaft"><div class="track" id="track"></div></div>
+
+<section class="intro" id="intro">
+  <div class="intro__box">
+    <div class="eyebrow">Return to Self · 12 weeks · three phases</div>
+    <h1>Twelve <em>Gates</em></h1>
+    <div class="intro__kanji">
+      <div><span class="kanji">守</span><small>Separate</small></div>
+      <div><span class="kanji">破</span><small>Return</small></div>
+      <div><span class="kanji">離</span><small>Integrate</small></div>
+    </div>
+    <p>One week, one gate, one question. Nothing here is scored against you — it is only measuring three things the programme actually moves: whether you can <em>see</em> the pattern, <em>stay</em> with what is underneath it, and <em>act</em> differently anyway.</p>
+    <p style="font-size:var(--step--1);color:var(--text-on-ink-faint);margin-top:1rem">Four minutes. Answer fast — the first answer is the honest one.</p>
+    <button class="btn" id="btnBegin" style="margin-top:2rem">Open the first gate</button>
+  </div>
+</section>
+
+<section class="card-screen" id="card">
+  <div class="card-screen__in">
+    <div class="shell">
+      <div class="eyebrow">The shell you were handed</div>
+      <div class="shell__name" id="shName">—</div>
+      <div class="shell__jp" id="shJp"></div>
+      <p id="shBody"></p>
+    </div>
+
+    <div class="axes" id="axes"></div>
+
+    <div class="start">
+      <div class="eyebrow">Where your twelve weeks would start</div>
+      <h3 id="stName"></h3>
+      <p id="stAim"></p>
+      <p id="stTrust" style="color:var(--text-on-ink-faint);font-size:var(--step--1)"></p>
+    </div>
+
+    <div class="loop">
+      <div class="eyebrow" style="color:var(--gold)">The practice inside every phase</div>
+      <div class="loop__row" id="loopRow"></div>
+    </div>
+
+    <div class="card-cta">
+      <a class="btn" href="#apply">Apply — 12 weeks, three phases</a>
+      <button class="btn btn--ghost" id="btnRestart">Walk it again</button>
+    </div>
+    <div class="card-foot">Harrison Saito · Return to Self</div>
+  </div>
+</section>
+
+<script type="module">
+/* ==========================================================================
+   Phase names, weeks, kanji, aims, self-trust lines and the return loop are
+   verbatim from src/data/site.ts on harrisonsaito.com.au. The twelve gate
+   questions and the three shells are written for this prototype in Harrison's
+   own vocabulary — they are the authored layer and need his sign-off.
+   ========================================================================== */
+
+const PHASES = [
+  { kanji: '守', name: 'Separate', weeks: 'Weeks 1–4', grade: 'var(--cast-shu)', image: 'assets/img/karate-training-768.webp',
+    aim: 'See the patterns without rejecting yourself.',
+    selfTrust: 'Self-trust begins when you can tell the difference between an inherited reaction and what you genuinely think, feel and value.' },
+  { kanji: '破', name: 'Return', weeks: 'Weeks 5–8', grade: 'var(--cast-ha)', image: 'assets/img/phase-return-768.webp',
+    aim: 'Meet what is underneath the performance.',
+    selfTrust: 'Self-trust deepens when you can stay present with grief, anger, vulnerability and compassion without abandoning or overruling yourself.' },
+  { kanji: '離', name: 'Integrate', weeks: 'Weeks 9–12', grade: 'var(--cast-ri)', image: 'assets/img/phase-integrate-768.webp',
+    aim: 'Turn insight into choices you can stand behind.',
+    selfTrust: 'Self-trust becomes behavioural through decisions, boundaries, kept commitments, chosen responses under pressure and honest repair.' },
+];
+
+const RETURN_LOOP = ['Pause', 'Recognise', 'Separate', 'Choose', 'Practise'];
+
+const AXES = {
+  seeing: { label: 'Seeing', phase: 0, note: 'Naming an inherited reaction while it is still happening.' },
+  staying: { label: 'Staying', phase: 1, note: 'Remaining in your body with grief, anger and need — without leaving.' },
+  doing:  { label: 'Doing',  phase: 2, note: 'Boundaries, kept commitments, repair. Behaviour, not insight.' },
+};
+
+/* q: the gate. a: [text, score 0–2, optional shell tag] */
+const GATES = [
+  { axis: 'seeing', q: 'The last time you said <em>yes</em> and meant no — when did you notice?',
+    echo: 'Weeks 1–4 exist to move that moment earlier.',
+    a: [['Not until the resentment showed up, days later', 0, 'peacekeeper'], ['On the drive home', 1], ['In the half-second before I said it', 2]] },
+  { axis: 'seeing', q: 'You’re praised in front of the room. First <em>honest</em> reaction?',
+    echo: 'The deflection is the mask. The replay is the child checking whether it counted.',
+    a: [['Deflect it — then replay it for three days', 0, 'performer'], ['Take it, and feel oddly exposed', 1], ['Take it, and put it down', 2]] },
+  { axis: 'seeing', q: 'Which of these did you learn at home, before you could <em>consent</em> to it?',
+    echo: 'Nobody chose theirs. That is what makes it inherited.',
+    a: [['Keep everyone comfortable and you stay safe', 1, 'peacekeeper'], ['Be impressive and you stay safe', 1, 'performer'], ['Need nothing from anyone and you stay safe', 1, 'fortress']] },
+  { axis: 'seeing', q: 'Your anger. Where does it actually <em>live</em>?',
+    echo: '“I don’t really get angry” is the most expensive sentence men say.',
+    a: [['Nowhere — I don’t really get angry', 0, 'fortress'], ['In my chest, and it leaks out sideways', 1], ['I can feel it arrive, and name it', 2]] },
+
+  { axis: 'staying', q: 'Someone close to you starts crying. You—',
+    echo: 'Calm and absent are not the same thing, and they can tell.',
+    a: [['Go practical. Solve it.', 0, 'fortress'], ['Stay — but it costs me', 1], ['Stay, and stay soft', 2]] },
+  { axis: 'staying', q: 'Your <em>father</em>. When he comes to mind—',
+    echo: 'Weeks 5–8 are the origin. Not to blame him. To stop carrying it blind.',
+    a: [['I don’t think about him much', 0, 'fortress'], ['It’s complicated, and I leave it there', 1], ['I can hold both the damage and the man', 2]] },
+  { axis: 'staying', q: 'Grief in your body — could you point to it right now?',
+    echo: 'This work is not intellectual. It happens in the body or it does not happen.',
+    a: [['I couldn’t tell you', 0], ['Throat, chest, jaw — I know the spot', 1], ['I know it, and I can breathe there', 2]] },
+  { axis: 'staying', q: 'The last time you <em>cried</em>—',
+    echo: 'No prize for the answer. It is only data about how far the door opens.',
+    a: [['Can’t remember', 0, 'fortress'], ['Sometime this year. Alone.', 1], ['Recently — and not alone', 2]] },
+
+  { axis: 'doing', q: 'Someone asks for something you don’t have room for. You—',
+    echo: 'A boundary with a door in it. That is the whole of weeks 9–12.',
+    a: [['Say yes, and pay for it all week', 0, 'peacekeeper'], ['Say no, and carry it for two days', 1], ['Say no. Clean.', 2]] },
+  { axis: 'doing', q: 'A promise made only to <em>yourself</em> — 5:40am, the hard conversation. It survives—',
+    echo: 'Discipline that needs an audience is still a performance.',
+    a: [['Rarely', 0], ['If someone is watching', 1, 'performer'], ['Whether or not anyone ever knows', 2]] },
+  { axis: 'doing', q: 'You got it wrong with someone who matters. What happens next?',
+    echo: 'Honest repair is a skill. Almost nobody was shown it.',
+    a: [['I go distant until it fades out', 0, 'fortress'], ['I over-apologise until they’re fine', 1, 'peacekeeper'], ['I name it, repair it, move on', 2]] },
+  { axis: 'doing', q: 'The man at Sunday lunch, and the man alone in the car afterwards—',
+    echo: 'The shell and the self become one. That is the finish line, not the start.',
+    a: [['Two different men', 0, 'performer'], ['Getting closer', 1], ['Same man', 2]] },
+];
+
+const SHELLS = {
+  performer: {
+    name: 'The Performer', jp: '仮面 — kamen, the mask',
+    body: 'You were loved for output, so you became excellent. The discipline is real and it works — it just never came with an off switch. The cost shows up as a hollow half-hour in the car after you were, by every visible measure, great.',
+  },
+  peacekeeper: {
+    name: 'The Peacekeeper', jp: '和 — wa, keeping the peace',
+    body: 'You learned to read a room before you could read yourself. Everyone finds you easy. The bill arrives as resentment you can’t explain and a preference muscle that stopped working somewhere around fifteen.',
+  },
+  fortress: {
+    name: 'The Fortress', jp: '壁 — kabe, the wall',
+    body: 'You made yourself unneedable, because needing was not safe. It is a genuinely effective strategy — it kept you standing. It also means the people closest to you are talking to a very well-built wall.',
+  },
+};
+
+/* ------------------------------------------------------------------ build */
+
+const $ = (id) => document.getElementById(id);
+const track = $('track');
+const answers = new Array(GATES.length).fill(null);
+let at = 0;
+
+track.innerHTML = GATES.map((g, i) => `
+  <section class="gate" id="gate${i}">
+    <div class="gate__box">
+      <div class="lintel"></div>
+      <div class="gate__week">Week ${String(i + 1).padStart(2, '0')} · ${PHASES[Math.floor(i / 4)].name}</div>
+      <div class="gate__kanji">${PHASES[Math.floor(i / 4)].kanji}</div>
+      <h2 class="gate__q">${g.q}</h2>
+      <div class="opts">${g.a.map((o, n) =>
+        `<button data-g="${i}" data-o="${n}"><i>${String.fromCharCode(65 + n)}</i><span>${o[0]}</span></button>`).join('')}
+      </div>
+      <div class="gate__echo">${g.echo}</div>
+    </div>
+  </section>`).join('');
+
+$('rail').innerHTML = [0, 1, 2].map((p) => `
+  <div class="rail__grp" id="grp${p}"><span>${PHASES[p].kanji}</span>
+    ${[0, 1, 2, 3].map((n) => `<i id="tick${p * 4 + n}"></i>`).join('')}
+  </div>`).join('');
+
+function paintRail() {
+  GATES.forEach((_, i) => {
+    const t = $('tick' + i);
+    t.className = i < at ? 'is-done' : i === at ? 'is-live' : '';
+  });
+  [0, 1, 2].forEach((p) => $('grp' + p).classList.toggle('is-live', Math.floor(at / 4) === p));
+  $('depth').textContent = `Week ${String(Math.min(12, at + 1)).padStart(2, '0')} of 12`;
+}
+
+function setBed(p) {
+  const bed = $('bed');
+  if (bed.dataset.p === String(p)) return;
+  bed.dataset.p = String(p);
+  bed.classList.remove('is-on');
+  setTimeout(() => {
+    $('bedImg').src = PHASES[p].image;
+    bed.style.setProperty('--grade', PHASES[p].grade);
+    bed.classList.add('is-on');
+  }, 260);
+}
+
+function goTo(i) {
+  at = i;
+  track.style.transform = `translateY(${-i * 100}%)`;
+  document.querySelectorAll('.gate').forEach((g, n) => g.classList.toggle('is-live', n === i));
+  setBed(Math.floor(i / 4));
+  paintRail();
+}
+
+track.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-o]');
+  if (!b) return;
+  const gi = +b.dataset.g, oi = +b.dataset.o;
+  if (gi !== at || answers[gi] !== null) return;
+  answers[gi] = oi;
+  const gate = $('gate' + gi);
+  gate.querySelectorAll('.opts button').forEach((x, n) => {
+    x.classList.add(n === oi ? 'is-picked' : 'is-dim');
+    x.disabled = true;
+  });
+  gate.classList.add('is-open');
+  setTimeout(() => (gi < GATES.length - 1 ? goTo(gi + 1) : finish()), 1250);
+});
+
+window.addEventListener('keydown', (e) => {
+  if ($('intro').classList.contains('is-off') === false) {
+    if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); begin(); }
+    return;
+  }
+  const n = ['Digit1', 'Digit2', 'Digit3'].indexOf(e.code);
+  const k = n >= 0 ? n : ['KeyA', 'KeyB', 'KeyC'].indexOf(e.code);
+  if (k >= 0) $('gate' + at)?.querySelectorAll('.opts button')[k]?.click();
+});
+
+function begin() { $('intro').classList.add('is-off'); goTo(0); }
+$('btnBegin').addEventListener('click', begin);
+$('btnRestart').addEventListener('click', () => location.reload());
+
+/* ----------------------------------------------------------------- score */
+
+function finish() {
+  const raw = { seeing: 0, staying: 0, doing: 0 };
+  const max = { seeing: 0, staying: 0, doing: 0 };
+  const tally = { performer: 0, peacekeeper: 0, fortress: 0 };
+
+  GATES.forEach((g, i) => {
+    const pick = g.a[answers[i]];
+    raw[g.axis] += pick[1];
+    max[g.axis] += Math.max(...g.a.map((o) => o[1]));
+    if (pick[2]) tally[pick[2]] += 1;
+  });
+
+  // gate 3 is the explicit inheritance question — it breaks any tie
+  const declared = GATES[2].a[answers[2]][2];
+  const top = Object.entries(tally).sort((a, b) =>
+    b[1] - a[1] || (a[0] === declared ? -1 : b[0] === declared ? 1 : 0))[0][0];
+
+  const shell = SHELLS[top];
+  $('shName').textContent = shell.name;
+  $('shJp').textContent = shell.jp;
+  $('shBody').textContent = shell.body;
+
+  const pct = Object.fromEntries(Object.keys(raw).map((k) => [k, Math.round((raw[k] / max[k]) * 100)]));
+  const weakest = Object.keys(pct).sort((a, b) => pct[a] - pct[b])[0];
+
+  $('axes').innerHTML = Object.entries(AXES).map(([k, a]) => `
+    <div class="axis ${k === weakest ? 'is-weak' : ''}">
+      <div class="axis__row"><span>${a.label} · ${PHASES[a.phase].kanji} ${PHASES[a.phase].name}</span><b>${pct[k]}</b></div>
+      <div class="axis__bar"><i data-w="${pct[k]}"></i></div>
+      <div class="axis__note">${a.note}</div>
+    </div>`).join('');
+
+  const ph = PHASES[AXES[weakest].phase];
+  $('stName').innerHTML = `<span class="kanji">${ph.kanji}</span>${ph.name} — ${ph.weeks}`;
+  $('stAim').textContent = ph.aim + ' This is the phase your answers point at, and where the twelve weeks would put their weight for you.';
+  $('stTrust').textContent = ph.selfTrust;
+  $('loopRow').innerHTML = RETURN_LOOP.map((s) => `<span>${s}</span>`).join('');
+
+  $('card').classList.add('is-on');
+  requestAnimationFrame(() =>
+    setTimeout(() => document.querySelectorAll('.axis__bar i').forEach((i) => (i.style.width = i.dataset.w + '%')), 220));
+}
+
+setBed(0);
+paintRail();
+</script>
+</body>
+</html>

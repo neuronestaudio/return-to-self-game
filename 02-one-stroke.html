@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Stroke — Return to Self</title>
+<link rel="stylesheet" href="assets/base.css">
+<style>
+/* ==========================================================================
+   VARIATION 02 — ONE STROKE / 守破離
+   The same brush form, three times. Keep it. Break it. Leave it behind.
+   Nothing is explained in words the mechanic can say instead:
+     SHU (weeks 1–4)   trace the form exactly — scored on obedience
+     HA  (weeks 5–8)   the same form, and now you must depart from it
+     RI  (weeks 9–12)  blank paper, one breath, one ensō, no guide
+   Pointer + canvas only. No libraries.
+   ========================================================================== */
+
+body { background: var(--paper); color: var(--text-on-paper); color-scheme: light; }
+.grain { mix-blend-mode: multiply; opacity: 0.14; }
+.back-link { color: var(--text-on-paper-faint); }
+.btn--ghost { --btn-fg: var(--text-on-paper); border-color: var(--rule); }
+::selection { background: var(--gold); color: var(--ink-900); }
+
+.wrap {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(17rem, 22rem) 1fr;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+  padding: clamp(3.5rem, 8vh, 5rem) var(--gutter) clamp(2rem, 5vh, 3rem);
+  max-width: 76rem;
+  margin-inline: auto;
+}
+@media (max-width: 60rem) { .wrap { grid-template-columns: 1fr; align-content: start; } }
+
+/* -------------------------------------------------------------- the rail */
+
+.rail__step { display: flex; align-items: baseline; gap: 0.9rem; padding: 0.85rem 0; border-top: 1px solid var(--rule); opacity: 0.34; transition: opacity var(--dur) var(--ease-out-expo); }
+.rail__step:last-of-type { border-bottom: 1px solid var(--rule); }
+.rail__step.is-live { opacity: 1; }
+.rail__step.is-done { opacity: 0.62; }
+.rail__step .kanji { font-size: 2rem; color: var(--gold-deep); width: 1.3em; }
+.rail__step b { font-family: var(--font-display); font-weight: 400; font-size: var(--step-1); }
+.rail__step span { font-size: var(--step--1); color: var(--text-on-paper-faint); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
+.rail__step .mark { margin-left: auto; font-family: var(--font-display); font-size: var(--step-2); color: var(--gold-deep); }
+
+.rail h1 { font-size: var(--step-4); line-height: 0.95; }
+.rail h1 em { font-style: italic; color: var(--gold-deep); }
+.rail__lead { color: var(--text-on-paper-muted); margin: 1rem 0 1.8rem; font-size: var(--step-0); }
+.rail__brief { margin-top: 1.8rem; }
+.rail__brief .eyebrow { color: var(--gold-deep); }
+.rail__brief h2 { font-size: var(--step-2); margin: 0.4rem 0 0.5rem; }
+.rail__brief p { color: var(--text-on-paper-muted); font-size: var(--step--1); line-height: 1.65; }
+.rail__brief .task { margin-top: 0.9rem; font-family: var(--font-display); font-style: italic; font-size: var(--step-1); color: var(--text-on-paper); line-height: 1.3; }
+
+/* ------------------------------------------------------------- the paper */
+
+.sheet { position: relative; justify-self: center; width: min(100%, 34rem); }
+.sheet__inner {
+  position: relative;
+  /* height leads so the sheet always fits the viewport; width follows the ratio */
+  aspect-ratio: 4 / 5;
+  height: min(56svh, 42.5rem);
+  width: auto;
+  max-width: 100%;
+  margin-inline: auto;
+  background: var(--paper-warm);
+  box-shadow: 0 1px 0 oklch(100% 0 0 / 0.6) inset, 0 30px 60px -40px oklch(20% 0.02 60 / 0.55);
+  border: 1px solid var(--rule);
+  touch-action: none;
+  cursor: crosshair;
+  overflow: hidden;
+}
+.sheet canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#cGuide { opacity: 0.9; transition: opacity var(--dur-slow) var(--ease-out-expo); }
+.sheet.is-ghost #cGuide { opacity: 0.18; }
+.sheet.is-blank #cGuide { opacity: 0; }
+
+.sheet__hint {
+  position: absolute; left: 0; right: 0; bottom: 1.1rem;
+  text-align: center; font-size: var(--step--1);
+  letter-spacing: var(--tracking-eyebrow); text-transform: uppercase;
+  color: var(--text-on-paper-faint); pointer-events: none;
+  transition: opacity var(--dur) linear;
+}
+.sheet.is-drawing .sheet__hint { opacity: 0; }
+
+/* breath — only shown for RI, where the stroke is timed */
+.breath { position: absolute; top: 0; left: 0; height: 2px; width: 100%; transform: scaleX(0); transform-origin: left; background: var(--gold); opacity: 0; }
+.breath.is-on { opacity: 1; }
+
+.sheet__foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; min-height: 3.4rem; }
+.sheet__verdict { font-family: var(--font-display); font-size: var(--step-2); line-height: 1.2; }
+.sheet__verdict small { display: block; font-family: var(--font-body); font-size: var(--step--1); color: var(--text-on-paper-muted); letter-spacing: 0; text-transform: none; margin-top: 0.2rem; }
+.sheet__acts { display: flex; gap: 0.6rem; flex-shrink: 0; }
+
+.gauge { display: flex; gap: 1.4rem; margin-top: 0.4rem; }
+.gauge div { font-size: var(--step--1); letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--text-on-paper-faint); }
+.gauge b { font-family: var(--font-display); font-size: var(--step-1); color: var(--text-on-paper); letter-spacing: 0; }
+
+/* ---------------------------------------------------------------- finale */
+
+.finale { position: fixed; inset: 0; z-index: 70; background: var(--ink-900); color: var(--text-on-ink); display: grid; place-items: center; padding: var(--gutter); opacity: 0; pointer-events: none; transition: opacity var(--dur-slow) var(--ease-out-expo); }
+.finale.is-on { opacity: 1; pointer-events: auto; }
+.finale__box { width: min(46rem, 100%); text-align: center; }
+.finale__enso { width: min(20rem, 60vw); aspect-ratio: 1; margin: 0 auto 1.5rem; background: var(--paper); }
+.finale h2 { font-size: var(--step-4); }
+.finale .eyebrow { color: var(--gold); }
+.finale p { color: var(--text-on-ink-muted); max-width: 46ch; margin: 1rem auto 0; }
+.finale__line { font-family: var(--font-display); font-style: italic; font-size: var(--step-2); color: var(--text-on-ink); margin-top: 1.4rem; }
+.finale__marks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--rule-on-ink); border: 1px solid var(--rule-on-ink); margin: 2rem 0; }
+.finale__marks div { background: var(--ink-800); padding: 1.1rem 0.6rem; }
+.finale__marks .kanji { font-size: 1.6rem; color: var(--gold); }
+.finale__marks b { display: block; font-family: var(--font-display); font-size: var(--step-2); font-weight: 400; margin-top: 0.2rem; }
+.finale__marks span { font-size: var(--step--1); letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--text-on-ink-faint); }
+.finale__cta { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+<a class="back-link" href="index.html">← All three</a>
+
+<div class="wrap">
+
+  <div class="rail">
+    <div class="eyebrow" style="color:var(--gold-deep)">Return to Self · 12 weeks</div>
+    <h1>One <em>Stroke</em></h1>
+    <p class="rail__lead">One brush form, three times. Twelve weeks is not three lessons — it is the same form, held, broken, and finally left behind.</p>
+
+    <div class="rail__step" id="rail0"><span class="kanji">守</span><div><b>Separate</b><br><span>Weeks 1–4</span></div><span class="mark" id="mark0"></span></div>
+    <div class="rail__step" id="rail1"><span class="kanji">破</span><div><b>Return</b><br><span>Weeks 5–8</span></div><span class="mark" id="mark1"></span></div>
+    <div class="rail__step" id="rail2"><span class="kanji">離</span><div><b>Integrate</b><br><span>Weeks 9–12</span></div><span class="mark" id="mark2"></span></div>
+
+    <div class="rail__brief">
+      <div class="eyebrow" id="brEyebrow">Shu — to keep, to hold the form</div>
+      <h2 id="brName">Separate</h2>
+      <p id="brBody"></p>
+      <div class="task" id="brTask"></div>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="sheet__inner" id="sheet">
+      <div class="breath" id="breath"></div>
+      <canvas id="cGuide"></canvas>
+      <canvas id="cInk"></canvas>
+      <div class="sheet__hint" id="hint">Press, draw, release — one stroke</div>
+    </div>
+    <div class="sheet__foot">
+      <div class="sheet__verdict" id="verdict"></div>
+      <div class="sheet__acts">
+        <button class="btn btn--ghost" id="btnRedo" hidden>Again</button>
+        <button class="btn" id="btnNext" hidden>Next</button>
+      </div>
+    </div>
+    <div class="gauge">
+      <div id="g1">Precision <b>—</b></div>
+      <div id="g2">Continuity <b>—</b></div>
+      <div id="g3">Breath <b>—</b></div>
+    </div>
+  </div>
+
+</div>
+
+<section class="finale" id="finale">
+  <div class="finale__box">
+    <canvas class="finale__enso" id="cKeep" width="640" height="640"></canvas>
+    <div class="eyebrow">離 · Ri — to leave, to transcend the form</div>
+    <h2 id="fnHead">Your ensō</h2>
+    <p id="fnBody"></p>
+    <div class="finale__marks" id="fnMarks"></div>
+    <div class="finale__line" id="fnLine"></div>
+    <div class="finale__cta" style="margin-top:2rem">
+      <a class="btn" href="#apply">Apply — 12 weeks, three phases</a>
+      <button class="btn btn--ghost" id="btnAgain">Start over</button>
+    </div>
+  </div>
+</section>
+
+<script type="module">
+/* ==========================================================================
+   Phase copy is verbatim from src/data/site.ts (PHASES) on harrisonsaito.com.au.
+   ========================================================================== */
+
+const STAGES = [
+  {
+    kanji: '守', romaji: 'Shu — to keep, to hold the form', name: 'Separate', weeks: 'Weeks 1–4',
+    body: 'See the pattern for what it is. Identify the inherited programmes running your life: the people-pleasing, the performing, the suppressed anger.',
+    task: 'Trace the form exactly. Do not improve it. Do not make it yours yet.',
+    hint: 'Follow the guide — one stroke, top to bottom',
+    guide: 'ghost-off', pass: 62,
+  },
+  {
+    kanji: '破', romaji: 'Ha — to break, to depart from the form', name: 'Return', weeks: 'Weeks 5–8',
+    body: 'Go back to the origin. Understand where the patterns came from: your father, your family system, your culture. Process the grief, the anger, the loss.',
+    task: 'The same form. Now leave it — without losing the discipline that drew it.',
+    hint: 'Depart from the guide — but keep the line unbroken',
+    guide: 'is-ghost', pass: 58,
+  },
+  {
+    kanji: '離', romaji: 'Ri — to leave, to transcend the form', name: 'Integrate', weeks: 'Weeks 9–12',
+    body: 'The shell and the self become one. The discipline stays. The strength stays. But now there’s a man behind it. Not just a performance.',
+    task: 'No guide. One breath, one circle, one attempt. Whatever it is, it is yours.',
+    hint: 'One breath — draw the ensō and do not stop',
+    guide: 'is-blank', pass: 50,
+  },
+];
+
+const W = 800, H = 1000;                 // logical paper units
+const BREATH_MS = 5200;                  // the RI window — one breath, no more
+
+const $ = (id) => document.getElementById(id);
+const sheet = $('sheet');
+const guideC = $('cGuide'), inkC = $('cInk');
+const gx = guideC.getContext('2d'), ix = inkC.getContext('2d');
+
+function fit(c) {
+  const r = c.getBoundingClientRect();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  c.width = Math.round(r.width * dpr);
+  c.height = Math.round(r.height * dpr);
+  const ctx = c.getContext('2d');
+  ctx.setTransform(c.width / W, 0, 0, c.height / H, 0, 0);
+  return ctx;
+}
+
+/* ------------------------------------------------------------- the form
+   A single hane — vertical stroke with the hook at the foot. The first
+   thing anyone is handed a brush for, and the last thing they stop redrawing.
+   ------------------------------------------------------------------------ */
+
+function formPath() {
+  const p = [];
+  for (let t = 0; t <= 1.0001; t += 0.01) {
+    if (t < 0.76) {                       // the long descent
+      const u = t / 0.76;
+      p.push({ x: 400 + Math.sin(u * Math.PI) * 14, y: 150 + u * 620 });
+    } else {                              // the hane — the hook flicks left and up
+      const u = (t - 0.76) / 0.24;
+      p.push({ x: 400 - 150 * Math.pow(u, 1.25), y: 770 - 120 * Math.pow(u, 1.9) });
+    }
+  }
+  return p;
+}
+const FORM = formPath();
+
+/* ------------------------------------------------------------ brush ink */
+
+function paint(ctx, pts, { color = 'oklch(16% 0.012 55)', max = 26, min = 5, alpha = 0.94 } = {}) {
+  if (pts.length < 2) return;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = color;
+  for (let pass = 0; pass < 2; pass++) {
+    ctx.globalAlpha = pass === 0 ? alpha * 0.28 : alpha;   // bleed, then body
+    const swell = pass === 0 ? 1.5 : 1;
+    let w = min;                                           // a bristle can't change width instantly
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      const d = Math.hypot(b.x - a.x, b.y - a.y);
+      const speed = Math.min(1, d / 26);
+      // taper the head and the tail — a brush lands and lifts
+      const k = Math.min(1, i / 9) * Math.min(1, (pts.length - i) / 12);
+      const target = min + (max - min) * (1 - speed) * k;
+      w += (target - w) * 0.28;
+      ctx.lineWidth = Math.max(0.7, w * swell);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawGuide() {
+  const ctx = fit(guideC);
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  ctx.setLineDash([3, 11]);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'oklch(62% 0.11 70 / 0.85)';
+  ctx.beginPath();
+  FORM.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  ctx.stroke();
+  ctx.restore();
+  // start mark
+  ctx.fillStyle = 'oklch(62% 0.11 70 / 0.9)';
+  ctx.beginPath(); ctx.arc(FORM[0].x, FORM[0].y, 6, 0, Math.PI * 2); ctx.fill();
+}
+
+/* ------------------------------------------------------------ geometry */
+
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+function pathLen(p) { let l = 0; for (let i = 1; i < p.length; i++) l += dist(p[i - 1], p[i]); return l; }
+
+function distToPath(pt, path) {
+  let best = Infinity;
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1], b = path[i];
+    const vx = b.x - a.x, vy = b.y - a.y;
+    const L = vx * vx + vy * vy;
+    let t = L ? ((pt.x - a.x) * vx + (pt.y - a.y) * vy) / L : 0;
+    t = Math.max(0, Math.min(1, t));
+    best = Math.min(best, Math.hypot(pt.x - (a.x + vx * t), pt.y - (a.y + vy * t)));
+  }
+  return best;
+}
+
+// how much of the guide got covered — stops a single dab scoring perfectly
+function coverage(user, guide, tol = 70) {
+  let hit = 0;
+  for (const g of guide) if (distToPath(g, user) < tol) hit++;
+  return hit / guide.length;
+}
+
+// mean turn angle change — a steady hand vs a shaky one
+function smoothness(p) {
+  if (p.length < 12) return 0;
+  let sum = 0, n = 0;
+  for (let i = 6; i < p.length - 6; i += 3) {
+    const a = Math.atan2(p[i].y - p[i - 6].y, p[i].x - p[i - 6].x);
+    const b = Math.atan2(p[i + 6].y - p[i].y, p[i + 6].x - p[i].x);
+    let d = Math.abs(b - a); if (d > Math.PI) d = Math.PI * 2 - d;
+    sum += d; n++;
+  }
+  return Math.max(0, 1 - (sum / n) / 0.55);
+}
+
+function ensoScore(p) {
+  const cx = p.reduce((s, q) => s + q.x, 0) / p.length;
+  const cy = p.reduce((s, q) => s + q.y, 0) / p.length;
+  const rs = p.map((q) => Math.hypot(q.x - cx, q.y - cy));
+  const rm = rs.reduce((a, b) => a + b, 0) / rs.length;
+  const varr = Math.sqrt(rs.reduce((s, r) => s + (r - rm) ** 2, 0) / rs.length) / (rm || 1);
+  const round = Math.max(0, 1 - varr * 2.4);
+  const closure = Math.max(0, 1 - dist(p[0], p[p.length - 1]) / (rm * 1.6 || 1));
+  // it must actually go around — total turning near a full revolution
+  let turn = 0;
+  for (let i = 1; i < p.length; i++) {
+    const a = Math.atan2(p[i - 1].y - cy, p[i - 1].x - cx);
+    const b = Math.atan2(p[i].y - cy, p[i].x - cx);
+    let d = b - a; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;
+    turn += d;
+  }
+  const sweep = Math.min(1, Math.abs(turn) / (Math.PI * 1.85));
+  const size = Math.min(1, rm / 190);
+  return { round, closure, sweep, size, cx, cy, rm };
+}
+
+/* ---------------------------------------------------------------- state */
+
+let stage = 0;
+const results = [];
+let pts = [], drawing = false, startT = 0, breathOut = false, locked = false;
+
+function loadStage() {
+  const s = STAGES[stage];
+  sheet.className = `sheet__inner ${s.guide === 'ghost-off' ? '' : s.guide}`;
+  sheet.parentElement.className = `sheet ${s.guide === 'ghost-off' ? '' : s.guide}`;
+  $('brEyebrow').textContent = s.romaji;
+  $('brName').textContent = s.name;
+  $('brBody').textContent = s.body;
+  $('brTask').textContent = s.task;
+  $('hint').textContent = s.hint;
+  $('hint').style.opacity = '';
+  $('verdict').innerHTML = '';
+  $('btnNext').hidden = true;
+  $('btnRedo').hidden = true;
+  ['0', '1', '2'].forEach((n) => {
+    const el = $('rail' + n);
+    el.classList.toggle('is-live', +n === stage);
+    el.classList.toggle('is-done', +n < stage);
+  });
+  gauge('—', '—', '—');
+  fit(inkC).clearRect(0, 0, W, H);
+  drawGuide();
+  $('breath').classList.toggle('is-on', stage === 2);
+  $('breath').style.transform = 'scaleX(0)';
+  pts = []; locked = false; breathOut = false;
+}
+
+function gauge(a, b, c) {
+  $('g1').innerHTML = `Precision <b>${a}</b>`;
+  $('g2').innerHTML = `Continuity <b>${b}</b>`;
+  $('g3').innerHTML = `Breath <b>${c}</b>`;
+}
+
+/* ---------------------------------------------------------------- input */
+
+function toPaper(e) {
+  const r = sheet.getBoundingClientRect();
+  return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
+}
+
+sheet.addEventListener('pointerdown', (e) => {
+  if (locked) return;
+  sheet.setPointerCapture(e.pointerId);
+  drawing = true;
+  startT = performance.now();
+  pts = [toPaper(e)];
+  sheet.parentElement.classList.add('is-drawing');
+  fit(inkC).clearRect(0, 0, W, H);
+});
+
+sheet.addEventListener('pointermove', (e) => {
+  if (!drawing) return;
+  const p = toPaper(e);
+  const last = pts[pts.length - 1];
+  if (dist(p, last) < 2.5) return;
+  pts.push(p);
+  const ctx = inkC.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+  paint(ctx, pts);
+});
+
+function release() {
+  if (!drawing) return;
+  drawing = false;
+  sheet.parentElement.classList.remove('is-drawing');
+  judge();
+}
+sheet.addEventListener('pointerup', release);
+sheet.addEventListener('pointercancel', release);
+sheet.addEventListener('pointerleave', () => drawing && release());
+
+/* -------------------------------------------------------------- judging */
+
+function judge() {
+  const took = performance.now() - startT;
+  if (pts.length < 14 || pathLen(pts) < 140) {
+    $('verdict').innerHTML = `Too little to read.<small>Press, travel, release. One stroke.</small>`;
+    $('btnRedo').hidden = false;
+    return;
+  }
+  locked = true;
+  const smooth = smoothness(pts);
+  let score, head, sub, g = ['—', '—', '—'];
+
+  if (stage === 0) {
+    const mean = pts.reduce((s, p) => s + distToPath(p, FORM), 0) / pts.length;
+    const precision = Math.max(0, 1 - mean / 90);
+    const cov = coverage(pts, FORM);
+    score = Math.round(precision * 0.62 * 100 + cov * 0.38 * 100);
+    g = [Math.round(precision * 100), Math.round(smooth * 100), '—'];
+    head = score >= 82 ? 'Held.' : score >= STAGES[0].pass ? 'Close enough to keep.' : 'Not the form yet.';
+    sub = score >= STAGES[0].pass
+      ? 'Week 1–4 is exactly this: no cleverness, no departure. You copy the shape until you can see it clearly enough to name it.'
+      : 'The guide is not a suggestion. You cannot separate from a pattern you have never actually looked at.';
+  } else if (stage === 1) {
+    const mean = pts.reduce((s, p) => s + distToPath(p, FORM), 0) / pts.length;
+    const departure = Math.min(1, mean / 130);
+    const lenRatio = Math.min(1, pathLen(pts) / (pathLen(FORM) * 0.8));
+    score = Math.round((departure * 0.5 + smooth * 0.3 + lenRatio * 0.2) * 100);
+    g = [Math.round(departure * 100), Math.round(smooth * 100), '—'];
+    head = departure < 0.35 ? 'You stayed on the guide.'
+         : smooth < 0.45 ? 'Broken, but you lost the hand.'
+         : 'Departed — and still yours.';
+    sub = departure < 0.35
+      ? 'Obedience felt safer. It always does — that is what weeks 5–8 are for.'
+      : smooth < 0.45
+        ? 'Breaking the form is not the same as thrashing. The discipline stays; only the shape is negotiable.'
+        : 'This is the phase people are most afraid of. You left the line and the hand was still steady.';
+  } else {
+    const e = ensoScore(pts);
+    const oneBreath = took <= BREATH_MS ? 1 : Math.max(0, 1 - (took - BREATH_MS) / 4000);
+    score = Math.round((e.round * 0.3 + e.closure * 0.24 + e.sweep * 0.26 + e.size * 0.1 + smooth * 0.1) * 100 * (0.65 + 0.35 * oneBreath));
+    g = [Math.round(e.round * 100), Math.round(e.closure * 100), `${(took / 1000).toFixed(1)}s`];
+    head = e.sweep < 0.6 ? 'Not a circle yet.' : score >= 72 ? 'One breath. One circle.' : 'Yours, imperfect, closed.';
+    sub = e.sweep < 0.6
+      ? 'It has to go all the way round. So does the twelve weeks.'
+      : 'The ensō is never redrawn. It records the state of the hand that made it — which is the whole point of week twelve.';
+  }
+
+  gauge(g[0], g[1], g[2]);
+  results[stage] = score;
+  $('mark' + stage).textContent = score;
+  $('verdict').innerHTML = `${head}<small>${sub}</small>`;
+  $('btnRedo').hidden = false;
+  $('btnNext').hidden = false;
+  $('btnNext').textContent = stage < 2 ? `Next — ${STAGES[stage + 1].weeks}` : 'Keep this one';
+  $('btnRedo').onclick = () => loadStage();
+  $('btnNext').onclick = () => (stage < 2 ? (stage++, loadStage()) : finish());
+}
+
+/* --------------------------------------------------------------- finale */
+
+function finish() {
+  const keep = $('cKeep').getContext('2d');
+  keep.fillStyle = getComputedStyle(document.body).getPropertyValue('--paper-warm') || '#f2ece3';
+  keep.fillRect(0, 0, 640, 640);
+  // re-lay the ensō into the keepsake, fitted to its own bounds
+  const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const span = Math.max(maxX - minX, maxY - minY) || 1;
+  const k = 470 / span;
+  const mapped = pts.map((p) => ({
+    x: 320 + (p.x - (minX + maxX) / 2) * k,
+    y: 320 + (p.y - (minY + maxY) / 2) * k,
+  }));
+  paint(keep, mapped, { max: 34, min: 6 });
+
+  const total = Math.round(results.reduce((a, b) => a + b, 0) / 3);
+  $('fnHead').textContent = total >= 74 ? 'The form let you go' : total >= 52 ? 'The hand is forming' : 'Still holding the form';
+  $('fnBody').textContent = 'Three attempts at one shape. Twelve weeks does the same thing with a life: hold it long enough to see it, break it on purpose, then live without the guide.';
+  $('fnMarks').innerHTML = STAGES.map((s, i) => `
+    <div><span class="kanji">${s.kanji}</span><b>${results[i] ?? '—'}</b><span>${s.name}</span></div>`).join('');
+  const weakest = results.indexOf(Math.min(...results));
+  $('fnLine').textContent = ['Your work starts at seeing it.', 'Your work starts at leaving it.', 'Your work starts at living without it.'][weakest];
+  $('finale').classList.add('is-on');
+}
+
+$('btnAgain').addEventListener('click', () => location.reload());
+window.addEventListener('resize', () => { drawGuide(); const ctx = fit(inkC); ctx.clearRect(0, 0, W, H); if (pts.length > 1) paint(ctx, pts); });
+
+/* the RI breath bar */
+function loop() {
+  if (stage === 2 && drawing) {
+    const p = Math.min(1, (performance.now() - startT) / BREATH_MS);
+    $('breath').style.transform = `scaleX(${1 - p})`;
+    if (p >= 1 && !breathOut) { breathOut = true; release(); }
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+loadStage();
+</script>
+</body>
+</html>

@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Mask — Return to Self</title>
+<link rel="stylesheet" href="assets/base.css">
+<style>
+/* ==========================================================================
+   VARIATION 01 — THE MASK / 仮面
+   Three rounds, one per phase, each with a different mechanic:
+     SEPARATE  — read the reaction, tag it. Inherited, or yours?
+     RETURN    — hold. Stay with the charge instead of leaving.
+     INTEGRATE — real capacity, real guilt, in real time.
+   The mechanic escalates the way the programme does.
+   ========================================================================== */
+
+.stage {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(4rem, 9vh, 7rem) var(--gutter) clamp(2rem, 5vh, 4rem);
+  isolation: isolate;
+}
+
+/* graded, blurred phase plate — same treatment as the site's coverflow beds */
+.bed { position: fixed; inset: -8%; z-index: -2; opacity: 0; transition: opacity 1.2s var(--ease-out-expo); }
+.bed.is-on { opacity: 1; }
+.bed img { width: 100%; height: 100%; object-fit: cover; filter: blur(26px) saturate(1.2) brightness(0.34); transform: scale(1.2); }
+.bed::after { content: ''; position: absolute; inset: 0; mix-blend-mode: color; opacity: 0.6; background: var(--grade); }
+.veil {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 50% 44%, transparent 24%, oklch(11% 0.008 55 / 0.82) 100%),
+    linear-gradient(to top, oklch(11% 0.008 55 / 0.94) 0%, transparent 34%);
+}
+
+.screen { width: min(56rem, 100%); text-align: center; }
+.screen[hidden] { display: none; }
+.screen.is-entering { animation: rise var(--dur) var(--ease-out-expo) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* ------------------------------------------------------------------ title */
+
+.title__kanji { font-size: clamp(5rem, 18vw, 11rem); color: var(--gold); opacity: 0.9; }
+.title h1 { font-size: var(--step-5); margin-top: -0.1em; }
+.title h1 em { font-style: italic; color: var(--gold-light); }
+.title p { max-width: 42ch; margin: 1.4rem auto 0; color: var(--text-on-ink-muted); }
+.title .btn { margin-top: 2.4rem; }
+.title__meta { margin-top: 1.6rem; font-size: var(--step--1); letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--text-on-ink-faint); }
+
+/* ------------------------------------------------------------------- hud */
+
+.hud {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: center; gap: clamp(1rem, 4vw, 3rem);
+  padding: 1rem var(--gutter);
+  background: linear-gradient(to bottom, oklch(11% 0.008 55 / 0.92), transparent);
+  font-size: var(--step--1); letter-spacing: var(--tracking-wide); text-transform: uppercase;
+  color: var(--text-on-ink-faint);
+}
+.hud[hidden] { display: none; }
+.hud__phase { color: var(--gold); font-weight: 600; }
+.hud__kanji { font-family: var(--font-jp); font-size: 1.4em; letter-spacing: 0; }
+.hud__pips { display: flex; gap: 5px; }
+.hud__pips i { width: 16px; height: 2px; background: var(--rule-on-ink); }
+.hud__pips i.is-done { background: var(--gold); }
+
+/* --------------------------------------------------------- phase opening */
+
+.opener { text-align: center; }
+.opener .kanji { font-size: clamp(6rem, 16vw, 10rem); color: var(--gold); }
+.opener__romaji { font-size: var(--step--1); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--text-on-ink-faint); }
+.opener h2 { font-size: var(--step-4); margin-top: 0.4rem; }
+.opener__weeks { font-size: var(--step--1); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--gold); margin-bottom: 0.6rem; }
+.opener p { max-width: 46ch; margin: 1.2rem auto 0; color: var(--text-on-ink-muted); }
+.opener__rule { width: 3rem; height: 1px; background: var(--gold); margin: 1.8rem auto; }
+.opener__how { font-family: var(--font-display); font-size: var(--step-2); font-style: italic; color: var(--text-on-ink); }
+
+/* ------------------------------------------------- round 1 — the tagging */
+
+.card {
+  border: 1px solid var(--rule-on-ink);
+  background: oklch(96% 0.02 70 / 0.04);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  padding: clamp(1.8rem, 5vw, 3rem);
+  text-align: left;
+}
+.card__moment { font-size: var(--step--1); letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--text-on-ink-faint); }
+.card__reaction { font-family: var(--font-display); font-size: var(--step-3); line-height: 1.2; margin-top: 0.7rem; }
+.card__timer { height: 2px; background: var(--rule-on-ink); margin-top: 1.8rem; }
+.card__timer i { display: block; height: 100%; background: var(--gold); width: 100%; transform-origin: left; }
+
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 1px; background: var(--rule-on-ink); }
+.choice {
+  padding: 1.4rem 1rem;
+  background: var(--ink-800);
+  font-size: var(--step--1); font-weight: 600;
+  letter-spacing: var(--tracking-wide); text-transform: uppercase;
+  transition: background var(--dur-fast) linear, color var(--dur-fast) linear;
+}
+.choice:hover, .choice.is-hot { background: var(--gold); color: var(--ink-900); }
+.choice small { display: block; font-weight: 400; letter-spacing: 0; text-transform: none; font-size: 0.86em; color: var(--text-on-ink-faint); margin-top: 0.25rem; }
+.choice:hover small, .choice.is-hot small { color: oklch(11% 0.008 55 / 0.7); }
+
+.verdict { min-height: 5.5rem; margin-top: 1.6rem; }
+.verdict__mark { font-size: var(--step--1); font-weight: 600; letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; }
+.verdict__mark.is-seen { color: var(--gold); }
+.verdict__mark.is-missed { color: oklch(64% 0.14 25); }
+.verdict__note { color: var(--text-on-ink-muted); max-width: 48ch; margin: 0.4rem auto 0; }
+
+/* --------------------------------------------------- round 2 — the hold */
+
+.trigger { font-family: var(--font-display); font-size: var(--step-3); line-height: 1.2; max-width: 20ch; margin: 0 auto; }
+.trigger__label { font-size: var(--step--1); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: oklch(64% 0.14 25); margin-bottom: 0.8rem; }
+
+.holder { position: relative; width: min(21rem, 74vw); aspect-ratio: 1; margin: clamp(1.6rem, 5vh, 3rem) auto 0; display: grid; place-items: center; touch-action: none; cursor: pointer; }
+.holder svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.holder circle { fill: none; stroke-width: 1.5; }
+.holder .ring-bg { stroke: var(--rule-on-ink); }
+.holder .ring-fg { stroke: var(--gold); stroke-linecap: butt; transition: stroke 200ms linear; }
+.holder__inner { text-align: center; pointer-events: none; }
+.holder__cue { font-size: var(--step--1); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--text-on-ink-faint); }
+.holder__breath { font-family: var(--font-display); font-size: var(--step-2); font-style: italic; margin-top: 0.3rem; min-height: 1.4em; }
+.holder.is-holding { animation: press 2.4s ease-in-out infinite; }
+@keyframes press { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+.holder__surge { position: absolute; inset: -6%; border: 1px solid oklch(64% 0.14 25 / 0); pointer-events: none; }
+.holder__surge.is-surging { animation: surge 620ms var(--ease-out-expo); }
+@keyframes surge {
+  0% { border-color: oklch(64% 0.14 25 / 0.8); transform: scale(1); }
+  100% { border-color: oklch(64% 0.14 25 / 0); transform: scale(1.14); }
+}
+
+.beneath { margin-top: 2rem; }
+.beneath__q { font-size: var(--step--1); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--gold); }
+.beneath__opts { display: grid; gap: 1px; margin-top: 1.1rem; background: var(--rule-on-ink); border: 1px solid var(--rule-on-ink); }
+.beneath__opts button { background: var(--ink-800); padding: 1.05rem 1.3rem; text-align: left; transition: background var(--dur-fast) linear, color var(--dur-fast) linear; }
+.beneath__opts button:hover { background: var(--gold); color: var(--ink-900); }
+.beneath__opts button:disabled { cursor: default; }
+.beneath__opts button.is-true { background: var(--gold); color: var(--ink-900); }
+.beneath__opts button.is-false { background: oklch(30% 0.08 25); }
+
+/* --------------------------------------------- round 3 — the boundaries */
+
+.meters { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 4vw, 2.5rem); max-width: 40rem; margin: 0 auto 2rem; }
+.meter { text-align: left; }
+.meter__row { display: flex; justify-content: space-between; font-size: var(--step--1); letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--text-on-ink-faint); }
+.meter__bar { height: 4px; background: oklch(100% 0 0 / 0.08); margin-top: 0.5rem; }
+.meter__bar i { display: block; height: 100%; width: 100%; transform-origin: left; background: var(--gold); transition: background 200ms linear; }
+.meter--guilt .meter__bar i { background: oklch(64% 0.14 25); width: 0%; }
+.meter__bar i.is-critical { background: oklch(64% 0.18 25); }
+
+.asks { display: grid; gap: 0.75rem; min-height: 19rem; align-content: start; }
+.ask {
+  display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 0.75rem;
+  border: 1px solid var(--rule-on-ink); background: oklch(96% 0.02 70 / 0.04);
+  padding: 0.9rem 0.9rem 0.9rem 1.2rem; text-align: left;
+  animation: rise 420ms var(--ease-out-expo) both;
+  position: relative; overflow: hidden;
+}
+.ask.is-leaving { animation: fall 320ms var(--ease-in-out-quart) forwards; }
+@keyframes fall { to { opacity: 0; transform: translateY(-10px) scale(0.98); } }
+.ask__text { font-family: var(--font-display); font-size: var(--step-1); line-height: 1.25; }
+.ask__cost { font-size: var(--step--1); letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--text-on-ink-faint); }
+.ask__btn { padding: 0.6em 1.1em; border: 1px solid var(--rule-on-ink); font-size: var(--step--1); font-weight: 600; letter-spacing: var(--tracking-wide); text-transform: uppercase; transition: background var(--dur-fast) linear, color var(--dur-fast) linear; }
+.ask__btn:hover { background: var(--gold); color: var(--ink-900); border-color: var(--gold); }
+.ask__fuse { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--gold-deep); width: 100%; transform-origin: left; }
+.ask.is-first { border-color: var(--gold-ghost); }
+
+.breathe-cue { margin-top: 1.4rem; font-size: var(--step--1); letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--text-on-ink-faint); }
+.breathe-cue.is-on { color: var(--gold); }
+.clock { font-family: var(--font-display); font-size: var(--step-2); color: var(--text-on-ink-muted); }
+
+/* ---------------------------------------------------------------- result */
+
+.result h2 { font-size: var(--step-4); }
+.score { font-family: var(--font-display); font-size: clamp(4.5rem, 16vw, 9rem); line-height: 1; color: var(--gold); }
+.score sub { font-size: 0.22em; vertical-align: 0.9em; letter-spacing: var(--tracking-wide); color: var(--text-on-ink-faint); font-family: var(--font-body); }
+.readout { display: grid; gap: 1px; background: var(--rule-on-ink); border: 1px solid var(--rule-on-ink); margin-top: 2.4rem; text-align: left; }
+.readout > div { background: var(--ink-800); padding: 1.3rem clamp(1.1rem, 3vw, 1.8rem); display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: baseline; }
+.readout .kanji { font-size: 1.7rem; color: var(--gold); }
+.readout h3 { font-size: var(--step-1); }
+.readout p { font-size: var(--step--1); color: var(--text-on-ink-muted); line-height: 1.55; grid-column: 2; }
+.readout b { font-family: var(--font-display); font-size: var(--step-2); font-weight: 400; color: var(--gold); }
+.result__close { max-width: 46ch; margin: 2.4rem auto 0; color: var(--text-on-ink-muted); font-family: var(--font-display); font-size: var(--step-2); font-style: italic; line-height: 1.35; }
+.result__cta { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem; }
+
+@media (max-width: 40rem) {
+  .readout > div { grid-template-columns: auto 1fr; }
+  .readout b { grid-column: 2; }
+  .ask { grid-template-columns: 1fr auto; }
+  .ask__cost { grid-row: 2; }
+}
+</style>
+</head>
+<body>
+
+<div class="bed" id="bed" style="--grade: var(--cast-shu)"><img id="bedImg" src="assets/img/karate-training-768.webp" alt=""></div>
+<div class="veil"></div>
+<div class="grain"></div>
+<a class="back-link" href="index.html">← All three</a>
+
+<header class="hud" id="hud" hidden>
+  <span class="hud__kanji" id="hudKanji">守</span>
+  <span class="hud__phase" id="hudPhase">Separate</span>
+  <span id="hudWeeks">Weeks 1–4</span>
+  <span class="hud__pips" id="hudPips"></span>
+  <span id="hudScore">Self-trust 0</span>
+</header>
+
+<main class="stage">
+
+  <!-- ---------------------------------------------------------- title -->
+  <section class="screen title" id="s-title">
+    <div class="title__kanji kanji">仮面</div>
+    <h1>The <em>Mask</em></h1>
+    <p>Twelve weeks in six minutes. Three rounds — one per phase — and each one asks something different of you, because the programme does too.</p>
+    <button class="btn" id="btnStart">Begin — Weeks 1–4</button>
+    <div class="title__meta">Keyboard: ← → to choose · Space to hold</div>
+  </section>
+
+  <!-- ------------------------------------------------- phase openings -->
+  <section class="screen opener" id="s-opener" hidden>
+    <div class="kanji" id="opKanji">守</div>
+    <div class="opener__romaji" id="opRomaji">Shu — to keep, to hold the form</div>
+    <div class="opener__rule"></div>
+    <div class="opener__weeks" id="opWeeks">Weeks 1–4</div>
+    <h2 id="opName">Separate</h2>
+    <p id="opBlurb"></p>
+    <div class="opener__rule"></div>
+    <div class="opener__how" id="opHow"></div>
+    <button class="btn" id="btnOpener" style="margin-top:2rem">Start the round</button>
+  </section>
+
+  <!-- ------------------------------------------- round 1 — the tagging -->
+  <section class="screen" id="s-r1" hidden>
+    <div class="card">
+      <div class="card__moment" id="r1Moment"></div>
+      <div class="card__reaction" id="r1Reaction"></div>
+      <div class="card__timer"><i id="r1Timer"></i></div>
+    </div>
+    <div class="choices">
+      <button class="choice" data-tag="inherited">Inherited<small>← the programme running</small></button>
+      <button class="choice" data-tag="mine">Mine<small>chosen, and I'd choose it again →</small></button>
+    </div>
+    <div class="verdict">
+      <div class="verdict__mark" id="r1Mark"></div>
+      <p class="verdict__note" id="r1Note"></p>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------- round 2 — the hold -->
+  <section class="screen" id="s-r2" hidden>
+    <div class="trigger__label" id="r2Label">The charge</div>
+    <div class="trigger" id="r2Trigger"></div>
+
+    <div class="holder" id="r2Holder">
+      <div class="holder__surge" id="r2Surge"></div>
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="ring-bg" cx="100" cy="100" r="92"></circle>
+        <circle class="ring-fg" id="r2Ring" cx="100" cy="100" r="92"
+                stroke-dasharray="578.05" stroke-dashoffset="578.05"></circle>
+      </svg>
+      <div class="holder__inner">
+        <div class="holder__cue" id="r2Cue">Hold — and stay</div>
+        <div class="holder__breath" id="r2Breath"></div>
+      </div>
+    </div>
+
+    <div class="beneath" id="r2Beneath" hidden>
+      <div class="beneath__q">Underneath it is —</div>
+      <div class="beneath__opts" id="r2Opts"></div>
+    </div>
+  </section>
+
+  <!-- --------------------------------------- round 3 — the boundaries -->
+  <section class="screen" id="s-r3" hidden>
+    <div class="meters">
+      <div class="meter">
+        <div class="meter__row"><span>Capacity</span><span id="r3CapNum">100</span></div>
+        <div class="meter__bar"><i id="r3Cap"></i></div>
+      </div>
+      <div class="meter meter--guilt">
+        <div class="meter__row"><span>Guilt</span><span id="r3GuiltNum">0</span></div>
+        <div class="meter__bar"><i id="r3Guilt"></i></div>
+      </div>
+    </div>
+    <div class="asks" id="r3Asks"></div>
+    <div class="clock" id="r3Clock">0:45</div>
+    <div class="breathe-cue" id="r3Breathe">Hold Space — breathe · guilt is not an instruction</div>
+  </section>
+
+  <!-- --------------------------------------------------------- result -->
+  <section class="screen result" id="s-result" hidden>
+    <div class="eyebrow">Return to Self · 12 weeks · three phases</div>
+    <div class="score"><span id="rsScore">0</span><sub>/100</sub></div>
+    <h2 id="rsHead">Self-trust</h2>
+    <div class="readout" id="rsReadout"></div>
+    <p class="result__close" id="rsClose"></p>
+    <div class="result__cta">
+      <a class="btn" href="#apply">Apply for the programme</a>
+      <button class="btn btn--ghost" id="btnAgain">Run it again</button>
+    </div>
+  </section>
+
+</main>
+
+<script type="module">
+/* ==========================================================================
+   Content. Phase names, weeks, kanji, blurbs, aims and the self-trust lines
+   are verbatim from src/data/site.ts on harrisonsaito.com.au. The scenario
+   lines are written for this prototype from Harrison's own vocabulary —
+   they are the one authored layer and need his sign-off.
+   ========================================================================== */
+
+const PHASES = [
+  {
+    kanji: '守', romaji: 'Shu — to keep, to hold the form', weeks: 'Weeks 1–4', name: 'Separate',
+    grade: 'var(--cast-shu)', image: 'assets/img/karate-training-768.webp',
+    blurb: 'See the pattern for what it is. Identify the inherited programmes running your life: the people-pleasing, the performing, the suppressed anger.',
+    how: 'Read the reaction. Name it before the timer does.',
+    aim: 'See the patterns without rejecting yourself.',
+    selfTrust: 'Self-trust begins when you can tell the difference between an inherited reaction and what you genuinely think, feel and value.',
+  },
+  {
+    kanji: '破', romaji: 'Ha — to break, to depart from the form', weeks: 'Weeks 5–8', name: 'Return',
+    grade: 'var(--cast-ha)', image: 'assets/img/phase-return-768.webp',
+    blurb: 'Go back to the origin. Process the grief, the anger, the loss. This is where the real work happens. Not intellectually. In your body.',
+    how: 'Hold. Everything in you will want to let go early.',
+    aim: 'Meet what is underneath the performance.',
+    selfTrust: 'Self-trust deepens when you can stay present with grief, anger, vulnerability and compassion without abandoning or overruling yourself.',
+  },
+  {
+    kanji: '離', romaji: 'Ri — to leave, to transcend the form', weeks: 'Weeks 9–12', name: 'Integrate',
+    grade: 'var(--cast-ri)', image: 'assets/img/phase-integrate-768.webp',
+    blurb: 'Build a daily practice that sustains the work. Set boundaries without guilt. Speak your truth without performing. Now there’s a man behind it.',
+    how: 'Forty-five seconds. More asks than capacity. Choose anyway.',
+    aim: 'Turn insight into choices you can stand behind.',
+    selfTrust: 'Self-trust becomes behavioural through decisions, boundaries, kept commitments, chosen responses under pressure and honest repair.',
+  },
+];
+
+const TAGS = [
+  { moment: 'Your father calls your work “fine”.', reaction: 'You spend the whole weekend redoing it.', tag: 'inherited', note: 'Performing. The work was never the point — the verdict was.' },
+  { moment: 'A mate needs a lift at 6am. You already had plans.', reaction: 'You say yes, then resent him all week.', tag: 'inherited', note: 'People-pleasing. A yes you didn’t mean always gets collected later.' },
+  { moment: 'Someone cuts you off in traffic.', reaction: 'You feel the heat, name it, and let it pass.', tag: 'mine', note: 'The anger arrived and you stayed the driver. That’s regulation, not suppression.' },
+  { moment: 'Your partner asks what you feel like for dinner.', reaction: '“Whatever you want.”', tag: 'inherited', note: 'Small, and that’s the point. Preference is a muscle — this is the one that atrophies first.' },
+  { moment: 'A client moves the deadline forward.', reaction: 'You say no, and offer the date that actually works.', tag: 'mine', note: 'A boundary with a door in it. That’s the Integrate phase in one sentence.' },
+  { moment: 'You’re praised in front of the room.', reaction: 'You deflect it, then replay it for three days.', tag: 'inherited', note: 'The deflection is the mask. The replay is the child checking whether it counted.' },
+  { moment: 'Your brother brings up the family again.', reaction: 'You go quiet and change the subject.', tag: 'inherited', note: 'Suppressed, not resolved. Silence was the safest strategy you had — at nine.' },
+  { moment: 'You’re flat and it’s a training night.', reaction: 'You go anyway, because you said you would.', tag: 'mine', note: 'A kept commitment. Discipline stays in this work — it just stops being the whole personality.' },
+  { moment: 'An old friend takes a shot at you.', reaction: 'You laugh first and make yourself the joke.', tag: 'inherited', note: 'Get in before they do. Cheaper than being seen — for about fifteen years.' },
+  { moment: 'You disagree, out loud, in a meeting.', reaction: 'You say the thing plainly and hold it.', tag: 'mine', note: 'Speaking your truth without performing it. No volume required.' },
+];
+
+const HOLDS = [
+  {
+    label: 'The charge', trigger: 'He interrupts you again — and the rage arrives before the sentence finishes.',
+    breaths: ['stay', 'don’t leave', 'still here'],
+    q: [
+      { t: 'Grief for the father you needed', ok: true, note: 'Rage is the bodyguard. Grief is what it’s standing in front of.' },
+      { t: 'A reasonable objection to being interrupted', ok: false, note: 'Reasonable, yes. But this size of heat is never about this size of moment.' },
+      { t: 'Nothing — you’re just tired', ok: false, note: '“Just tired” is the most practised sentence in the room.' },
+    ],
+  },
+  {
+    label: 'The freeze', trigger: 'Your partner starts crying, and you feel yourself go cold.',
+    breaths: ['stay', 'in your body', 'still here'],
+    q: [
+      { t: 'Fear — nobody ever showed you how to stay', ok: true, note: 'You didn’t learn coldness. You inherited it, from a man who was never taught either.' },
+      { t: 'Contempt — she’s being dramatic', ok: false, note: 'Contempt is the exit. It arrives precisely when staying would cost something.' },
+      { t: 'Focus — someone has to stay calm', ok: false, note: 'Calm and absent are not the same thing, and she can tell the difference.' },
+    ],
+  },
+  {
+    label: 'The performance', trigger: 'Sunday lunch. You’re on — funny, capable, fine — and you can’t find the off switch.',
+    breaths: ['stay', 'drop it', 'still here'],
+    q: [
+      { t: 'The belief that love has to be earned', ok: true, note: 'The shell got you approval. It also made sure nobody met you.' },
+      { t: 'Good manners', ok: false, note: 'Manners don’t leave you hollow in the car on the way home.' },
+      { t: 'Genuinely enjoying your family', ok: false, note: 'Sometimes. But enjoyment doesn’t need a performance to hold it up.' },
+    ],
+  },
+  {
+    label: 'The reflex', trigger: 'You apologise — and only afterwards work out what for.',
+    breaths: ['stay', 'don’t explain', 'still here'],
+    q: [
+      { t: 'A child keeping the peace in a house that needed it', ok: true, note: 'It worked. That’s why it’s still running twenty years after the house emptied.' },
+      { t: 'Being considerate', ok: false, note: 'Consideration is chosen. This one fires before you do.' },
+      { t: 'Efficiency — it ends the argument', ok: false, note: 'It ends the conversation. The argument goes somewhere else and waits.' },
+    ],
+  },
+];
+
+const ASKS = [
+  { t: 'Can you cover Saturday? Last minute.', cost: 26 },
+  { t: '“Quick call?” — it is never quick.', cost: 18 },
+  { t: 'Your mother wants the family thing at yours.', cost: 30 },
+  { t: 'Mate needs a hand moving. Again.', cost: 24 },
+  { t: 'Boss: “you’re the only one I trust with this.”', cost: 34 },
+  { t: 'Training. 5:40am. Nobody is watching.', cost: 16, keep: true },
+  { t: 'The hard conversation you’ve moved twice.', cost: 22, keep: true },
+  { t: 'Someone wants an apology you don’t owe.', cost: 20 },
+  { t: 'Dinner with her, phone in the drawer.', cost: 14, keep: true },
+  { t: 'A favour for someone who never returns one.', cost: 28 },
+  { t: 'One more client than the week has room for.', cost: 32 },
+  { t: 'Ten minutes, alone, doing nothing.', cost: 10, keep: true },
+];
+
+/* ==========================================================================
+   Engine — one rAF loop, one state machine, no dependencies.
+   ========================================================================== */
+
+const $ = (id) => document.getElementById(id);
+const screens = {
+  title: $('s-title'), opener: $('s-opener'),
+  r1: $('s-r1'), r2: $('s-r2'), r3: $('s-r3'), result: $('s-result'),
+};
+let current = 'title';
+let phaseIndex = 0;
+const scores = [0, 0, 0];      // 0–100 per phase
+const notes  = ['', '', ''];   // one earned line per phase
+
+function show(name) {
+  for (const [k, el] of Object.entries(screens)) el.hidden = k !== name;
+  const el = screens[name];
+  el.classList.remove('is-entering');
+  void el.offsetWidth;
+  el.classList.add('is-entering');
+  current = name;
+}
+
+function setPhase(i) {
+  phaseIndex = i;
+  const p = PHASES[i];
+  const bed = $('bed');
+  bed.classList.remove('is-on');
+  $('bedImg').src = p.image;
+  bed.style.setProperty('--grade', p.grade);
+  requestAnimationFrame(() => bed.classList.add('is-on'));
+  $('hudKanji').textContent = p.kanji;
+  $('hudPhase').textContent = p.name;
+  $('hudWeeks').textContent = p.weeks;
+  $('hudPips').innerHTML = PHASES.map((_, n) => `<i class="${n <= i ? 'is-done' : ''}"></i>`).join('');
+}
+
+function updateHudScore() {
+  const total = Math.round(scores.reduce((a, b) => a + b, 0) / 3);
+  $('hudScore').textContent = `Self-trust ${total}`;
+}
+
+function openPhase(i) {
+  setPhase(i);
+  const p = PHASES[i];
+  $('opKanji').textContent = p.kanji;
+  $('opRomaji').textContent = p.romaji;
+  $('opWeeks').textContent = p.weeks;
+  $('opName').textContent = p.name;
+  $('opBlurb').textContent = p.blurb;
+  $('opHow').textContent = p.how;
+  $('hud').hidden = false;
+  show('opener');
+}
+
+$('btnStart').addEventListener('click', () => openPhase(0));
+$('btnOpener').addEventListener('click', () => [startR1, startR2, startR3][phaseIndex]());
+$('btnAgain').addEventListener('click', () => location.reload());
+
+/* ------------------------------------------------- round 1 — the tagging */
+
+const R1_TIME = 6200, R1_COUNT = 8;
+let r1 = null;
+
+function startR1() {
+  const deck = [...TAGS].sort(() => Math.random() - 0.5).slice(0, R1_COUNT);
+  r1 = { deck, i: 0, seen: 0, t0: 0, live: false };
+  show('r1');
+  nextTag();
+}
+
+function nextTag() {
+  if (r1.i >= r1.deck.length) return endR1();
+  const c = r1.deck[r1.i];
+  $('r1Moment').textContent = c.moment;
+  $('r1Reaction').textContent = c.reaction;
+  $('r1Mark').textContent = '';
+  $('r1Note').textContent = '';
+  const bar = $('r1Timer');
+  bar.style.transition = 'none';
+  bar.style.transform = 'scaleX(1)';
+  void bar.offsetWidth;
+  bar.style.transition = `transform ${R1_TIME}ms linear`;
+  bar.style.transform = 'scaleX(0)';
+  r1.t0 = performance.now();
+  r1.live = true;
+}
+
+function answerTag(tag) {
+  if (!r1?.live) return;
+  r1.live = false;
+  const c = r1.deck[r1.i];
+  const right = tag === c.tag;
+  if (right) r1.seen++;
+  $('r1Mark').textContent = right
+    ? (c.tag === 'inherited' ? 'Seen — inherited' : 'Seen — yours')
+    : (tag === null ? 'The timer ran. So did the pattern.' : (c.tag === 'inherited' ? 'Missed — that one is inherited' : 'Missed — that one is actually yours'));
+  $('r1Mark').className = `verdict__mark ${right ? 'is-seen' : 'is-missed'}`;
+  $('r1Note').textContent = c.note;
+  $('r1Timer').style.transition = 'none';
+  setTimeout(() => { r1.i++; nextTag(); }, right ? 1900 : 2600);
+}
+
+function endR1() {
+  scores[0] = Math.round((r1.seen / R1_COUNT) * 100);
+  notes[0] = `${r1.seen} of ${R1_COUNT} reactions named correctly, under time.`;
+  updateHudScore();
+  openPhase(1);
+}
+
+document.querySelectorAll('.choice').forEach((b) =>
+  b.addEventListener('click', () => answerTag(b.dataset.tag)));
+
+/* ---------------------------------------------------- round 2 — the hold */
+
+const HOLD_MS = 4200, CIRC = 578.05;
+let r2 = null;
+
+function startR2() {
+  r2 = { i: 0, held: 0, truths: 0, holding: false, t0: 0, acc: 0, breath: -1, nextSurge: 0, done: false };
+  show('r2');
+  loadHold();
+}
+
+function loadHold() {
+  if (r2.i >= HOLDS.length) return endR2();
+  const h = HOLDS[r2.i];
+  $('r2Label').textContent = h.label;
+  $('r2Trigger').textContent = h.trigger;
+  $('r2Beneath').hidden = true;
+  $('r2Opts').innerHTML = '';
+  $('r2Cue').textContent = 'Hold — and stay';
+  $('r2Breath').textContent = '';
+  r2.acc = 0; r2.holding = false; r2.done = false; r2.breath = -1;
+  r2.nextSurge = HOLD_MS * (0.34 + Math.random() * 0.3);
+  ring(0);
+}
+
+function ring(p) {
+  $('r2Ring').style.strokeDashoffset = String(CIRC * (1 - p));
+  $('r2Ring').style.stroke = p < 1 ? 'var(--gold)' : 'var(--gold-light)';
+}
+
+function holdStart(e) {
+  if (!r2 || r2.done || r2.holding) return;
+  e?.preventDefault();
+  r2.holding = true;
+  r2.t0 = performance.now();
+  $('r2Holder').classList.add('is-holding');
+  $('r2Cue').textContent = 'Staying';
+}
+
+function holdEnd() {
+  if (!r2 || !r2.holding || r2.done) return;
+  r2.holding = false;
+  $('r2Holder').classList.remove('is-holding');
+  $('r2Cue').textContent = 'You let go — start again';
+  $('r2Breath').textContent = 'that’s the pattern, not a failing';
+  r2.acc = 0;
+  ring(0);
+}
+
+const holder = $('r2Holder');
+holder.addEventListener('pointerdown', holdStart);
+window.addEventListener('pointerup', holdEnd);
+window.addEventListener('pointercancel', holdEnd);
+
+function holdTick(dt) {
+  if (!r2 || r2.done) return;
+  if (r2.holding) {
+    r2.acc += dt;
+    const p = Math.min(1, r2.acc / HOLD_MS);
+    ring(p);
+    const h = HOLDS[r2.i];
+    const b = Math.min(h.breaths.length - 1, Math.floor(p * h.breaths.length));
+    if (b !== r2.breath) { r2.breath = b; $('r2Breath').textContent = h.breaths[b]; }
+    if (r2.acc > r2.nextSurge) {
+      r2.nextSurge = Infinity;
+      $('r2Surge').classList.remove('is-surging');
+      void $('r2Surge').offsetWidth;
+      $('r2Surge').classList.add('is-surging');
+    }
+    if (p >= 1) { r2.done = true; r2.held++; r2.holding = false;
+      holder.classList.remove('is-holding');
+      $('r2Cue').textContent = 'You stayed';
+      $('r2Breath').textContent = '';
+      askBeneath();
+    }
+  }
+}
+
+function askBeneath() {
+  const h = HOLDS[r2.i];
+  const opts = [...h.q].sort(() => Math.random() - 0.5);
+  const wrap = $('r2Opts');
+  wrap.innerHTML = '';
+  opts.forEach((o) => {
+    const b = document.createElement('button');
+    b.textContent = o.t;
+    b.addEventListener('click', () => {
+      if (o.ok) r2.truths++;
+      [...wrap.children].forEach((c, n) => {
+        c.disabled = true;
+        if (opts[n].ok) c.classList.add('is-true');
+        else if (c === b) c.classList.add('is-false');
+      });
+      $('r2Cue').textContent = h.q.find((x) => x.ok).t;
+      $('r2Breath').textContent = '';
+      const note = document.createElement('p');
+      note.className = 'verdict__note';
+      note.style.marginTop = '1rem';
+      note.textContent = o.note;
+      wrap.after(note);
+      setTimeout(() => { note.remove(); r2.i++; loadHold(); }, 3400);
+    });
+    wrap.appendChild(b);
+  });
+  $('r2Beneath').hidden = false;
+}
+
+function endR2() {
+  scores[1] = Math.round((r2.truths / HOLDS.length) * 100);
+  notes[1] = `${r2.held} charges held to the end · ${r2.truths} of ${HOLDS.length} named at the root.`;
+  updateHudScore();
+  openPhase(2);
+}
+
+/* --------------------------------------------- round 3 — the boundaries */
+
+const R3_LEN = 45000, SPAWN = 2500, FUSE = 7000;
+let r3 = null;
+
+function startR3() {
+  r3 = {
+    t: R3_LEN, cap: 100, guilt: 0, spawn: 900, live: [], pool: [...ASKS].sort(() => Math.random() - 0.5),
+    p: 0, kept: 0, refused: 0, silent: 0, overrun: 0, breathing: false,
+  };
+  $('r3Asks').innerHTML = '';
+  show('r3');
+}
+
+function spawnAsk() {
+  const a = r3.pool[r3.p % r3.pool.length]; r3.p++;
+  const el = document.createElement('div');
+  el.className = 'ask';
+  el.innerHTML = `
+    <div class="ask__text">${a.t}</div>
+    <div class="ask__cost">${a.cost}</div>
+    <div><button class="ask__btn" data-yes>Yes</button> <button class="ask__btn" data-no>No</button></div>
+    <i class="ask__fuse"></i>`;
+  const rec = { el, data: a, fuse: FUSE, gone: false };
+  el.querySelector('[data-yes]').addEventListener('click', () => resolveAsk(rec, 'yes'));
+  el.querySelector('[data-no]').addEventListener('click', () => resolveAsk(rec, 'no'));
+  r3.live.push(rec);
+  $('r3Asks').appendChild(el);
+}
+
+function resolveAsk(rec, how) {
+  if (rec.gone) return;
+  rec.gone = true;
+  const { cost, keep } = rec.data;
+  if (how === 'yes') {
+    r3.cap -= cost;
+    if (keep) { r3.kept++; r3.guilt = Math.max(0, r3.guilt - 6); }
+    else if (r3.cap < 0) r3.overrun++;
+  } else if (how === 'no') {
+    r3.refused++;
+    r3.guilt = Math.min(100, r3.guilt + (keep ? 16 : 11));
+    if (keep) r3.kept--;
+  } else {
+    r3.silent++;
+    r3.cap -= Math.round(cost * 0.6);   // an unanswered ask is still a yes, at a worse price
+    r3.guilt = Math.min(100, r3.guilt + 9);
+  }
+  rec.el.classList.add('is-leaving');
+  setTimeout(() => rec.el.remove(), 320);
+  r3.live = r3.live.filter((x) => x !== rec);
+}
+
+function r3Tick(dt) {
+  if (!r3) return;
+  r3.t -= dt;
+  r3.spawn -= dt;
+  if (r3.spawn <= 0 && r3.live.length < 4) { spawnAsk(); r3.spawn = SPAWN; }
+
+  for (const rec of [...r3.live]) {
+    rec.fuse -= dt;
+    rec.el.querySelector('.ask__fuse').style.transform = `scaleX(${Math.max(0, rec.fuse / FUSE)})`;
+    if (rec.fuse <= 0) resolveAsk(rec, 'silence');
+  }
+  [...$('r3Asks').children].forEach((el, i) => el.classList.toggle('is-first', i === 0));
+
+  // capacity returns slowly; guilt only comes down if you stay with it
+  r3.cap = Math.min(100, r3.cap + dt * 0.0032);
+  r3.guilt = Math.max(0, r3.guilt - dt * (r3.breathing ? 0.014 : 0.0018));
+
+  const cap = Math.max(0, r3.cap);
+  $('r3Cap').style.transform = `scaleX(${cap / 100})`;
+  $('r3Cap').classList.toggle('is-critical', cap < 25);
+  $('r3CapNum').textContent = String(Math.round(cap));
+  $('r3Guilt').style.width = `${r3.guilt}%`;
+  $('r3GuiltNum').textContent = String(Math.round(r3.guilt));
+  const s = Math.max(0, Math.ceil(r3.t / 1000));
+  $('r3Clock').textContent = `0:${String(s).padStart(2, '0')}`;
+
+  if (r3.t <= 0) endR3();
+}
+
+function endR3() {
+  const t = r3; r3 = null;
+  const capScore   = Math.max(0, Math.min(1, t.cap / 100));                 // didn't overcommit
+  const guiltScore = 1 - Math.min(1, t.guilt / 100);                        // held the no
+  const keptScore  = Math.max(0, Math.min(1, t.kept / 3));                  // kept what mattered
+  const silence    = Math.max(0, 1 - t.silent * 0.18);                      // said something
+  scores[2] = Math.round(((capScore + guiltScore + keptScore) / 3) * silence * 100);
+  notes[2] = `${t.refused} refused · ${Math.max(0, t.kept)} commitments to yourself kept · ${t.silent} left to expire.`;
+  updateHudScore();
+  finish();
+}
+
+/* ---------------------------------------------------------------- result */
+
+function finish() {
+  const total = Math.round(scores.reduce((a, b) => a + b, 0) / 3);
+  $('rsScore').textContent = String(total);
+  $('rsHead').textContent =
+    total >= 78 ? 'You can already tell the difference' :
+    total >= 52 ? 'You can see it. Holding it is the work.' :
+                  'The pattern is still faster than you are';
+  $('rsReadout').innerHTML = PHASES.map((p, i) => `
+    <div>
+      <span class="kanji">${p.kanji}</span>
+      <h3>${p.name} <span style="color:var(--text-on-ink-faint);font-size:0.62em;letter-spacing:var(--tracking-wide);text-transform:uppercase">${p.weeks}</span></h3>
+      <b>${scores[i]}</b>
+      <p><em style="color:var(--text-on-ink)">${notes[i]}</em><br>${p.selfTrust}</p>
+    </div>`).join('');
+  const weakest = scores.indexOf(Math.min(...scores));
+  $('rsClose').textContent = `If this were the real thing, your twelve weeks would spend their weight on ${PHASES[weakest].name} — ${PHASES[weakest].aim.toLowerCase().replace(/\.$/, '')}.`;
+  $('hud').hidden = true;
+  show('result');
+}
+
+/* ------------------------------------------------------------ input + loop */
+
+window.addEventListener('keydown', (e) => {
+  if (e.repeat && e.code !== 'Space') return;
+  if (current === 'title' && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); openPhase(0); }
+  else if (current === 'opener' && (e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); [startR1, startR2, startR3][phaseIndex](); }
+  else if (current === 'r1') {
+    if (e.code === 'ArrowLeft') answerTag('inherited');
+    if (e.code === 'ArrowRight') answerTag('mine');
+  } else if (current === 'r2' && e.code === 'Space') { e.preventDefault(); holdStart(); }
+  else if (current === 'r3') {
+    if (e.code === 'Space') { e.preventDefault(); r3 && (r3.breathing = true); $('r3Breathe').classList.add('is-on'); }
+    const first = r3?.live[0];
+    if (first && e.code === 'ArrowRight') resolveAsk(first, 'yes');
+    if (first && e.code === 'ArrowLeft') resolveAsk(first, 'no');
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  if (e.code !== 'Space') return;
+  if (current === 'r2') holdEnd();
+  if (current === 'r3') { r3 && (r3.breathing = false); $('r3Breathe').classList.remove('is-on'); }
+});
+
+// round 1's timer is CSS-driven; the loop only has to catch the expiry
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(60, now - last);
+  last = now;
+  if (current === 'r1' && r1?.live && now - r1.t0 > R1_TIME) answerTag(null);
+  if (current === 'r2') holdTick(dt);
+  if (current === 'r3') r3Tick(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Return to Self — three interactive prototypes</title>
+<link rel="stylesheet" href="assets/base.css">
+<style>
+.page { max-width: 74rem; margin-inline: auto; padding: clamp(3.5rem, 10vh, 7rem) var(--gutter) clamp(3rem, 8vh, 5rem); }
+
+.masthead { max-width: 46rem; }
+.masthead h1 { font-size: var(--step-5); line-height: 0.92; margin-top: 0.6rem; }
+.masthead h1 em { font-style: italic; color: var(--gold-light); }
+.masthead p { color: var(--text-on-ink-muted); margin-top: 1.3rem; }
+.masthead__kanji { display: flex; gap: clamp(1.2rem, 4vw, 2.6rem); margin-top: 2rem; }
+.masthead__kanji div { text-align: left; }
+.masthead__kanji .kanji { font-size: 2.2rem; color: var(--gold); }
+.masthead__kanji small { display: block; font-size: var(--step--1); letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--text-on-ink-faint); }
+
+.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1px; background: var(--rule-on-ink); border: 1px solid var(--rule-on-ink); margin-top: clamp(3rem, 8vh, 5rem); }
+
+.door {
+  position: relative;
+  display: flex; flex-direction: column;
+  background: var(--ink-800);
+  padding: clamp(1.6rem, 3vw, 2.2rem);
+  text-decoration: none; color: inherit;
+  overflow: hidden;
+  transition: background var(--dur) var(--ease-out-expo);
+}
+.door::before {
+  content: ''; position: absolute; inset: 0; z-index: 0;
+  background: var(--tint); opacity: 0;
+  transition: opacity var(--dur) var(--ease-out-expo);
+}
+.door > * { position: relative; z-index: 1; }
+.door:hover { background: var(--ink-700); }
+.door:hover::before { opacity: 0.5; }
+
+.door__no { font-size: var(--step--1); letter-spacing: var(--tracking-eyebrow); color: var(--text-on-ink-faint); }
+.door__kanji { font-family: var(--font-jp); font-size: 3.2rem; line-height: 1; color: var(--gold); margin: 0.8rem 0 0.5rem; }
+.door h2 { font-size: var(--step-3); }
+.door h2 em { font-style: italic; color: var(--gold-light); }
+.door__mech { font-family: var(--font-display); font-style: italic; font-size: var(--step-1); color: var(--text-on-ink); margin-top: 0.7rem; }
+.door p { font-size: var(--step--1); line-height: 1.65; color: var(--text-on-ink-muted); margin-top: 0.9rem; }
+.door dl { margin-top: 1.3rem; display: grid; gap: 0.55rem; font-size: var(--step--1); }
+.door dl div { display: grid; grid-template-columns: 5.6rem 1fr; gap: 0.6rem; }
+.door dt { letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--text-on-ink-faint); }
+.door dd { color: var(--text-on-ink-muted); }
+.door__go { margin-top: auto; padding-top: 1.6rem; font-size: var(--step--1); font-weight: 600; letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--gold); }
+.door:hover .door__go { color: var(--gold-light); }
+
+.foot { margin-top: clamp(3rem, 8vh, 5rem); padding-top: 2rem; border-top: 1px solid var(--rule-on-ink); display: grid; gap: 1.4rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.foot h3 { font-family: var(--font-body); font-size: var(--step--1); font-weight: 600; letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--gold); }
+.foot p { font-size: var(--step--1); color: var(--text-on-ink-faint); line-height: 1.65; margin-top: 0.4rem; }
+.foot code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-on-ink-muted); }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<main class="page">
+
+  <header class="masthead">
+    <div class="eyebrow">Harrison Saito · Return to Self · 12 weeks, three phases</div>
+    <h1>Three ways to make twelve weeks <em>playable</em></h1>
+    <p>Same programme, same three phases, three different mechanics. Each prototype is one self-contained file on the live site's design system — warm sumi-e palette, one gold accent, Cormorant and Nunito Sans, square corners. Phase copy is verbatim from <code>src/data/site.ts</code>.</p>
+    <div class="masthead__kanji">
+      <div><span class="kanji">守</span><small>Separate · 1–4</small></div>
+      <div><span class="kanji">破</span><small>Return · 5–8</small></div>
+      <div><span class="kanji">離</span><small>Integrate · 9–12</small></div>
+    </div>
+  </header>
+
+  <div class="doors">
+
+    <a class="door" href="01-the-mask.html" style="--tint: var(--cast-ha)">
+      <div class="door__no">Variation 01</div>
+      <div class="door__kanji">仮面</div>
+      <h2>The <em>Mask</em></h2>
+      <div class="door__mech">Three rounds. Three different mechanics.</div>
+      <p>Round one you tag reactions — inherited, or yours — against a clock. Round two you hold a rising charge and name what sits under it. Round three is forty-five real seconds of asks against finite capacity and a guilt meter that only drops if you stay with it. The difficulty changes shape each phase, because the programme does.</p>
+      <dl>
+        <div><dt>Feels like</dt><dd>An arcade round with something at stake</dd></div>
+        <div><dt>Best for</dt><dd>Instagram, a talk, anything that needs to grab</dd></div>
+        <div><dt>Length</dt><dd>~5 minutes</dd></div>
+      </dl>
+      <div class="door__go">Play →</div>
+    </a>
+
+    <a class="door" href="02-one-stroke.html" style="--tint: var(--cast-ri)">
+      <div class="door__no">Variation 02</div>
+      <div class="door__kanji">守破離</div>
+      <h2>One <em>Stroke</em></h2>
+      <div class="door__mech">One brush form, drawn three times.</div>
+      <p>Trace the form exactly and you're scored on obedience. Then the guide fades and you must depart from it without losing the steady hand. Then the paper is blank: one breath, one ensō, one attempt, no guide, and it is kept. Pointer and canvas, no libraries — the philosophy is the mechanic, so almost nothing has to be explained.</p>
+      <dl>
+        <div><dt>Feels like</dt><dd>A held object. Quiet, tactile, premium</dd></div>
+        <div><dt>Best for</dt><dd>The site itself. A hero that earns the price</dd></div>
+        <div><dt>Length</dt><dd>~3 minutes</dd></div>
+      </dl>
+      <div class="door__go">Draw →</div>
+    </a>
+
+    <a class="door" href="03-twelve-gates.html" style="--tint: var(--cast-shu)">
+      <div class="door__no">Variation 03</div>
+      <div class="door__kanji">十二門</div>
+      <h2>Twelve <em>Gates</em></h2>
+      <div class="door__mech">Twelve weeks, twelve gates, one descent.</div>
+      <p>One honest question per week. Answers build three axes the programme actually moves — Seeing, Staying, Doing — and name the shell a man was handed: Performer, Peacekeeper, Fortress. It finishes on a real diagnostic card that tells him which phase his twelve weeks would start in, then asks for the application.</p>
+      <dl>
+        <div><dt>Feels like</dt><dd>A diagnostic he'd screenshot</dd></div>
+        <div><dt>Best for</dt><dd>Lead capture. The one that converts</dd></div>
+        <div><dt>Length</dt><dd>~4 minutes</dd></div>
+      </dl>
+      <div class="door__go">Descend →</div>
+    </a>
+
+  </div>
+
+  <div class="foot">
+    <div>
+      <h3>Sourced, not invented</h3>
+      <p>Phase names, weeks, 守破離 kanji and meanings, blurbs, aims, the self-trust lines and the return loop (Pause · Recognise · Separate · Choose · Practise) are lifted verbatim from the live site's data file.</p>
+    </div>
+    <div>
+      <h3>Needs sign-off</h3>
+      <p>The scenario lines, the twelve gate questions and the three shell archetypes are written for these prototypes in Harrison's vocabulary. They're the authored layer — he should read them before any of this goes public.</p>
+    </div>
+    <div>
+      <h3>Zero dependencies</h3>
+      <p>One HTML file each plus a shared <code>assets/base.css</code>. Fonts and phase photography are copied from the live build. Any of the three drops into the Astro site as a page or an island.</p>
+    </div>
+  </div>
+
+</main>
+
+</body>
+</html>

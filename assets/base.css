@@ -1,0 +1,182 @@
+/* ==========================================================================
+   base.css — shared shell for the three Return to Self prototypes.
+
+   Tokens are lifted verbatim from harrisonsaito.com.au (src/styles/global.css)
+   so anything built here drops straight into the live site: warm sumi-e
+   palette, one gold accent, Cormorant display / Nunito Sans body, square
+   corners everywhere. Each prototype adds only its own mechanic styles.
+   ========================================================================== */
+
+@font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 300; font-display: swap; src: url('fonts/cormorant-garamond-300.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 300; font-display: swap; src: url('fonts/cormorant-garamond-300-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/cormorant-garamond-400.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 500; font-display: swap; src: url('fonts/cormorant-garamond-500.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito Sans'; font-style: normal; font-weight: 300; font-display: swap; src: url('fonts/nunito-sans-300.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/nunito-sans-400.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/nunito-sans-600.woff2') format('woff2'); }
+
+:root {
+  --ink-900: oklch(11% 0.008 55);
+  --ink-800: oklch(15% 0.008 55);
+  --ink-700: oklch(21% 0.010 55);
+  --ink-600: oklch(32% 0.010 55);
+
+  --paper:      oklch(97% 0.005 60);
+  --paper-warm: oklch(94.5% 0.008 62);
+  --paper-deep: oklch(91% 0.012 65);
+
+  --text-on-paper:       oklch(20% 0.015 60);
+  --text-on-paper-muted: oklch(45% 0.012 60);
+  --text-on-paper-faint: oklch(58% 0.010 60);
+  --text-on-ink:         oklch(93% 0.005 60);
+  --text-on-ink-muted:   oklch(74% 0.008 60);
+  --text-on-ink-faint:   oklch(58% 0.008 60);
+
+  --gold:       oklch(75% 0.12 75);
+  --gold-light: oklch(84% 0.11 78);
+  --gold-deep:  oklch(62% 0.11 70);
+  --gold-ghost: oklch(75% 0.12 75 / 0.14);
+
+  /* phase casts, from PHASES[].grade in src/data/site.ts */
+  --cast-shu: oklch(28% 0.03 262);
+  --cast-ha:  oklch(29% 0.05 32);
+  --cast-ri:  oklch(32% 0.045 78);
+
+  --rule: oklch(88% 0.015 60);
+  --rule-on-ink: oklch(100% 0 0 / 0.12);
+
+  --font-display: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-jp: 'Yu Mincho', 'Hiragino Mincho ProN', 'Noto Serif JP', var(--font-display), serif;
+
+  --step--1: clamp(0.78rem, 0.75rem + 0.15vw, 0.875rem);
+  --step-0:  clamp(0.95rem, 0.90rem + 0.22vw, 1.0625rem);
+  --step-1:  clamp(1.12rem, 1.02rem + 0.45vw, 1.375rem);
+  --step-2:  clamp(1.4rem, 1.15rem + 1.1vw, 2rem);
+  --step-3:  clamp(1.85rem, 1.35rem + 2.2vw, 3rem);
+  --step-4:  clamp(2.3rem, 1.4rem + 3.9vw, 4.5rem);
+  --step-5:  clamp(2.9rem, 1.3rem + 6.9vw, 7rem);
+
+  --tracking-wide: 0.18em;
+  --tracking-eyebrow: 0.28em;
+
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --radius: 0px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --dur-fast: 240ms;
+  --dur: 620ms;
+  --dur-slow: 1100ms;
+
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  min-height: 100svh;
+  background: var(--ink-900);
+  color: var(--text-on-ink);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+}
+
+img, svg, canvas { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+::selection { background: var(--gold); color: var(--ink-900); }
+
+/* ------------------------------------------------------------- primitives */
+
+.eyebrow {
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.kanji {
+  font-family: var(--font-jp);
+  font-weight: 300;
+  line-height: 1;
+}
+
+.rule { height: 1px; background: var(--rule-on-ink); border: 0; }
+
+/* the one button shape used across all three prototypes */
+.btn {
+  --btn-fg: var(--ink-900);
+  --btn-bg: var(--gold);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.9em 1.6em;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  border-radius: var(--radius);
+  transition: transform var(--dur-fast) var(--ease-out-expo),
+              background var(--dur-fast) linear;
+}
+.btn:hover { background: var(--gold-light); transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+
+.btn--ghost {
+  --btn-bg: transparent;
+  --btn-fg: var(--text-on-ink);
+  border: 1px solid var(--rule-on-ink);
+}
+.btn--ghost:hover { background: var(--gold-ghost); border-color: var(--gold); }
+
+/* grain — the whole identity is brush-on-paper, so nothing is ever flat */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.32;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
+.back-link {
+  position: fixed;
+  top: var(--gutter);
+  left: var(--gutter);
+  z-index: 80;
+  font-size: var(--step--1);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--text-on-ink-faint);
+  text-decoration: none;
+  transition: color var(--dur-fast) linear;
+}
+.back-link:hover { color: var(--gold); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
